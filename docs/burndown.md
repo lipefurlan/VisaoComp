@@ -12,14 +12,15 @@ Estado real da execucao contra o §14 do `PLANO.md`. Escopo vigente: **M-nucleo*
 | Login funciona | **cumprido** |
 | Licenca invalida bloqueia login | **cumprido** (403; testado em `tests/api/test_auth.py`) |
 | `pytest tests/unit` verde no CI | **cumprido** (25 testes backend + 7 front) |
-| `GET /sistema/ambiente` mostra a RTX 3060 e a VRAM livre | **bloqueado pelo Dia 0** - o endpoint esta pronto e testado, mas so reporta a GPU depois do torch cu126 instalado. Hoje responde "torch nao instalado". |
+| `GET /sistema/ambiente` mostra a RTX 3060 e a VRAM livre | **cumprido** - RTX 3060 Laptop, 5,38 de 6,44 GB livres, torch 2.7.1+cu126 |
 | Rig portatil fotografando | **nao iniciado** - tarefa de calendario do Felipe (§14) |
+
+**F0 fechada**, exceto o rig (tarefa fisica).
 
 Entregaveis alem dos criterios: estrutura do repo com LFS, ADRs 001-005, licenca
 Ed25519 + `emitir_licenca.py`, seed idempotente, `run_dev.ps1`, CI com ruff/pytest/
 gen_openapi/gitleaks/tipos/vitest/build, e o design system em `frontend/src/estilo/`.
 
-Nao entregue da F0: `alembic` rodando na venv definitiva (depende do Dia 0).
 
 ---
 
