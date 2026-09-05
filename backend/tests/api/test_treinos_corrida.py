@@ -25,7 +25,7 @@ from app.services.training_scheduler import TrainingScheduler
 
 
 @pytest.fixture
-def treino_na_fila(sessao: Session, empresa) -> Treino:
+def treino_na_fila(sessao: Session, empresa, tmp_path) -> Treino:
     projeto = Projeto(empresa_id=empresa.id, nome="Tubos", slug="tubos")
     sessao.add(projeto)
     sessao.flush()
@@ -33,7 +33,9 @@ def treino_na_fila(sessao: Session, empresa) -> Treino:
         projeto_id=projeto.id,
         nome="t1",
         status=StatusTreino.na_fila,
-        pasta="run-inexistente",
+        # tmp_path, nao caminho relativo: `_lancar` faz mkdir de verdade e
+        # escreve params.json antes do Popen - isso sujaria o repositorio.
+        pasta=str(tmp_path / "run"),
         epochs=1,
     )
     sessao.add(treino)
