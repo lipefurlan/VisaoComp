@@ -1,0 +1,47 @@
+# Burndown
+
+Estado real da execucao contra o §14 do `PLANO.md`. Escopo vigente: **M-nucleo**
+(ADR-001). Atualizado a cada fase; os checkpoints formais sao ao fim da F2 e da F4.
+
+---
+
+## F0 - Fundacoes
+
+| Criterio de aceite (§14) | Estado |
+|---|---|
+| Login funciona | **cumprido** |
+| Licenca invalida bloqueia login | **cumprido** (403; testado em `tests/api/test_auth.py`) |
+| `pytest tests/unit` verde no CI | **cumprido** (25 testes backend + 7 front) |
+| `GET /sistema/ambiente` mostra a RTX 3060 e a VRAM livre | **bloqueado pelo Dia 0** - o endpoint esta pronto e testado, mas so reporta a GPU depois do torch cu126 instalado. Hoje responde "torch nao instalado". |
+| Rig portatil fotografando | **nao iniciado** - tarefa de calendario do Felipe (§14) |
+
+Entregaveis alem dos criterios: estrutura do repo com LFS, ADRs 001-005, licenca
+Ed25519 + `emitir_licenca.py`, seed idempotente, `run_dev.ps1`, CI com ruff/pytest/
+gen_openapi/gitleaks/tipos/vitest/build, e o design system em `frontend/src/estilo/`.
+
+Nao entregue da F0: `alembic` rodando na venv definitiva (depende do Dia 0).
+
+---
+
+## Dia 0 - pendente, bloqueia o resto
+
+Sem estes quatro itens nao ha venv definitiva, nem torch cu126, nem go/no-go, nem F2.
+
+1. Rotacionar a senha do Supabase do DETEKTA e revogar chaves antigas.
+2. `Remove-Item -Recurse -Force C:\projetos\DETEKTA_PY\build, C:\projetos\DETEKTA_PY\dist`
+3. Python 3.11.9 do python.org em `C:\Python311` + desabilitar os App Execution Aliases.
+   Hoje o `python` da maquina e o build da Microsoft Store.
+4. Driver NVIDIA >= 560. Hoje esta em 555.99.
+
+Enquanto isso, o backend e validado numa venv descartavel sem torch - o que cobre
+auth, licenca e modelo de dados, mas nao cobre nada de GPU.
+
+---
+
+## Pendencias que bloqueiam as proximas fases
+
+| Bloqueia | Pergunta | Status |
+|---|---|---|
+| F1 | §21.2 - existem tubos fisicos com e sem defeito, e quantos? Define a campanha de captura e, por consequencia, o modelo v2 da banca. | **aberta** |
+| F1 | §21.1 - classes definitivas (tubos ou objeto novo) | aberta |
+| F5 | §21.4 - webcam USB para o rig; orcamento para Arduino | aberta |
