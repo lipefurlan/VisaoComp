@@ -5,13 +5,36 @@ Estado real da execucao contra o §14 do `PLANO.md`. Escopo vigente: **M-nucleo*
 
 ---
 
+## Onde estamos
+
+As oito fases estao implementadas. O que falta nao e codigo: e a campanha de captura,
+os ensaios e a medicao da latencia no rig.
+
+| Fase | O que entrega | Software | Falta o que |
+|---|---|---|---|
+| F0 | login, licenca, CI, ambiente | pronta | rig fisico |
+| F1 | acervo de imagens, importacao, galeria | pronta | campanha de captura |
+| F2 | split, dataset versionado, treino | pronta | dataset v2 da campanha |
+| F3 | classes, editor de caixas, export YOLO | pronta | rotular as fotos novas |
+| F4 | avaliacao, promocao, contaminacao, playground | pronta | v2-oficial com teste congelado |
+| F5 | inspecao ao vivo, contagem por peca, sinais | pronta | fixtures e latencia no rig |
+| F6 | dashboard, historico, CSV | pronta | teste com 3 leigos |
+| F7 | roteiro da banca, scripts de demo | pronta | 2 ensaios cronometrados |
+| F8 | modo celular (bonus) | pronta | internet na sala |
+
+**O unico criterio de aceite nao cumprido** e a latencia de decisao (§14): 3064 ms
+contra a meta de 500 ms. Explicacao na F5, e a conclusao vale repetir: precisa ser
+medida no rig antes de virar numero de monografia.
+
+---
+
 ## F0 - Fundacoes
 
 | Criterio de aceite (§14) | Estado |
 |---|---|
 | Login funciona | **cumprido** |
 | Licenca invalida bloqueia login | **cumprido** (403; testado em `tests/api/test_auth.py`) |
-| `pytest tests/unit` verde no CI | **cumprido** (25 testes backend + 7 front) |
+| `pytest tests/unit` verde no CI | **cumprido** - hoje sao 201 testes no backend e 7 no front |
 | `GET /sistema/ambiente` mostra a RTX 3060 e a VRAM livre | **cumprido** - RTX 3060 Laptop, 5,38 de 6,44 GB livres, torch 2.7.1+cu126 |
 | Rig portatil fotografando | **nao iniciado** - tarefa de calendario do Felipe (§14) |
 
@@ -38,7 +61,9 @@ nunca por ordem), sessoes de captura inferidas por gap de 3 min, ingestao com
 de ZIP (com protecao contra path traversal e zip bomb), galeria com filtro por sessao e por
 status, e ticket HMAC para as URLs de `<img>`.
 
-Cortado por ser M2 (ADR-001): captura pela webcam do navegador e painel de cobertura.
+Cortado por ser M2 (ADR-001): ingestao pela webcam do navegador e painel de cobertura.
+A tela `/celular` da F8 usa a camera do aparelho, mas so para DEMONSTRAR deteccao -
+ela nao grava imagem no acervo, entao o corte continua valendo.
 
 ---
 
@@ -63,7 +88,7 @@ no-op nesta plataforma.
 | Criterio de aceite (§14) | Estado |
 |---|---|
 | `.txt` identicos em formato aos do Label Studio | **cumprido** - export.zip conferido no teste |
-| Editor react-konva | **cortado** pela ADR-001; o caminho e o Label Studio |
+| Editor react-konva | **cumprido** - a ADR-006 reverteu o corte da ADR-001 a pedido do Felipe. Caixas, atalhos `1`/`2`, navegacao por seta e salvamento automatico; o Label Studio virou plano B |
 | Rotular as fotos da campanha | pendente - depende da campanha |
 
 ---
@@ -77,6 +102,7 @@ no-op nesta plataforma.
 | Flag `contaminado` | **cumprido** - por sha256, com 11 testes |
 | Promover / ativar com `implantacoes` e rollback | **cumprido** |
 | **v2-oficial com teste congelado** | **bloqueado** - depende da campanha de captura (§21.2) |
+| Playground (uma foto solta contra o modelo ativo) | **cumprido** - reposto pela ADR-006 |
 | Pacote `my_model.zip`, latencia CPU x GPU, predizer-lote | pendente |
 
 ---
@@ -156,6 +182,6 @@ auth, licenca e modelo de dados, mas nao cobre nada de GPU.
 
 | Bloqueia | Pergunta | Status |
 |---|---|---|
-| F1 | §21.2 - existem tubos fisicos com e sem defeito, e quantos? Define a campanha de captura e, por consequencia, o modelo v2 da banca. | **aberta** |
+| F1 | §21.2 - existem tubos fisicos com e sem defeito, e quantos? Define a campanha de captura e, por consequencia, o modelo v2 da banca. | **respondida** - existem e estao com o Felipe. Falta so a contagem por classe, que sai da propria campanha |
 | F1 | §21.1 - classes definitivas (tubos ou objeto novo) | aberta |
 | F5 | §21.4 - webcam USB para o rig; orcamento para Arduino | aberta |
