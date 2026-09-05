@@ -271,14 +271,19 @@ def stream(inspecao_id: int, t: str = Query(description="Ticket da inspecao")) -
 
 @roteador.get("/inspecoes/{inspecao_id}/hud")
 async def hud(
-    inspecao_id: int,
-    usuario: Usuario = Depends(usuario_atual),
+    inspecao_id: int, t: str = Query(description="Ticket da inspecao")
 ) -> StreamingResponse:
     """HUD por SSE: contagem, FPS, latencias e a lampada.
 
     SSE e nao WebSocket porque o fluxo e de mao unica e reconecta sozinho -
     metade do codigo para o mesmo resultado.
+
+    Autentica por TICKET, nao por Bearer: `EventSource` nao permite cabecalho
+    personalizado. E o mesmo ticket do MJPEG, com o mesmo escopo e a mesma
+    validade curta.
     """
+    if not tickets.verificar(t, f"inspecao:{inspecao_id}"):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Ticket invalido ou expirado")
 
     async def eventos_hud():
         while True:
@@ -295,7 +300,6 @@ async def hud(
             # 15 msg/s seria mais do que o olho aproveita; 4 basta para o HUD.
             await asyncio.sleep(0.25)
 
-    _ = usuario
     return StreamingResponse(eventos_hud(), media_type="text/event-stream")
 
 
