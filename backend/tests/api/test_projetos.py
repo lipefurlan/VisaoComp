@@ -9,32 +9,6 @@ from PIL import Image
 from sqlalchemy.orm import Session
 
 from app.models import Empresa, Perfil, Projeto
-from tests.api.conftest import assinar_licenca
-
-
-@pytest.fixture
-def autenticado(cliente, criar_usuario, chave_fornecedor, instalar_licenca):
-    """Cliente com o cabecalho Authorization ja preenchido.
-
-    Pode ser chamado mais de uma vez no mesmo teste (para comparar perfis); a
-    licenca e instalada so na primeira, porque `jti` e UNIQUE.
-    """
-    ja_instalada = False
-
-    def _entrar(perfil: Perfil = Perfil.admin) -> dict[str, str]:
-        nonlocal ja_instalada
-        if not ja_instalada:
-            instalar_licenca(assinar_licenca(chave_fornecedor))
-            ja_instalada = True
-        criar_usuario(email=f"{perfil.value}@demo.com.br", senha="segredo123", perfil=perfil)
-        r = cliente.post(
-            "/api/auth/login",
-            json={"email": f"{perfil.value}@demo.com.br", "senha": "segredo123"},
-        )
-        assert r.status_code == 200
-        return {"Authorization": f"Bearer {r.json()['access_token']}"}
-
-    return _entrar
 
 
 def _mini_export(pasta, *, n_imagens: int = 3) -> str:
@@ -55,16 +29,6 @@ def _mini_export(pasta, *, n_imagens: int = 3) -> str:
             "0 0.5 0.5 0.2 0.2\n1 0.25 0.25 0.1 0.1\n", encoding="utf-8"
         )
     return str(pasta)
-
-
-@pytest.fixture
-def import_liberado(monkeypatch, tmp_path):
-    """Aponta IMPORT_ROOTS para o tmp do teste (§16 recusa fora dele)."""
-    from app.config import obter_config
-
-    monkeypatch.setattr(obter_config(), "IMPORT_ROOTS", str(tmp_path))
-    monkeypatch.setattr(obter_config(), "STORAGE_ROOT", tmp_path / "storage")
-    return tmp_path
 
 
 @pytest.fixture
