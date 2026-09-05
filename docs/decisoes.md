@@ -239,7 +239,7 @@ inteira; o convite vive minutos e abre uma funcao. Ele vaza pelo historico do na
 pelo log do servidor, e continua sendo pouco: no pior caso alguem manda fotos para a GPU
 durante meia hora.
 
-**Dois defeitos encontrados no caminho.**
+**Tres defeitos encontrados no caminho.**
 
 1. **A predicao rodava dentro do laco de eventos.** O endpoint e `async def` e chamava
    `rede.predict` de forma bloqueante. Com um treino em curso a predicao cai para CPU e
@@ -251,6 +251,17 @@ durante meia hora.
 2. **Nao havia teto de predicoes simultaneas.** Sao 6 GB de VRAM disputados com a inspecao
    ao vivo. Ficou em 2 simultaneas com 2 s de espera; alem disso o servidor responde 429 e o
    celular pula o quadro, que e melhor que degradar todo mundo.
+
+3. **A tela do celular nunca funcionou sem login, e a F8 foi dada por pronta.**
+   O `App.tsx` mostra o formulario de login sempre que nao ha token - o roteador
+   nem chega a rodar. Entao `/celular` respondia com a tela de senha, com ou sem
+   convite. A F8 foi verificada conferindo que `/celular` devolve HTTP 200, e isso
+   nao provava nada: um SPA devolve 200 em qualquer caminho, porque serve o mesmo
+   `index.html`. A licao fica registrada: **codigo de tela so conta como verificado
+   depois de alguem ver o que ele RENDERIZA**, num navegador sem sessao. A excecao
+   agora e uma funcao propria (`features/auth/portaria.ts`), com teste afirmando que
+   ela abre `/celular` e recusa `/`, `/dashboard`, `/imagens`, `/historico` e
+   `/treinos` com o mesmo convite valido.
 
 **O que isto NAO resolve.** O convite protege a rota do celular. As demais telas continuam
 atras de login, e um tunel aberto continua expondo a tela de login a internet. A regra da
