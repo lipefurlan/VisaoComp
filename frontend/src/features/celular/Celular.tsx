@@ -2,6 +2,36 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { usarProjeto, usarProjetos } from "@/features/imagens/api";
 
+/**
+ * Convite da URL: `/celular?p=<projeto>&c=<ticket>` (ADR-008).
+ *
+ * Lido uma vez, fora do componente. Se existir, esta tela nunca chama rota
+ * autenticada nenhuma - e o que permite entregar o link a um professor sem
+ * entregar junto uma senha.
+ */
+const CONVITE = (() => {
+  const busca = new URLSearchParams(window.location.search);
+  const projeto = Number(busca.get("p"));
+  const ticket = busca.get("c");
+  return ticket && Number.isInteger(projeto) && projeto > 0
+    ? { projetoId: projeto, ticket }
+    : null;
+})();
+
+interface ClasseDoConvite {
+  nome: string;
+  cor: string;
+  eh_defeito: boolean;
+}
+
+interface ContextoConvite {
+  projeto_id: number;
+  projeto_nome: string;
+  modelo: string | null;
+  modelo_versao: number | null;
+  classes: ClasseDoConvite[];
+}
+
 interface Deteccao {
   classe: string;
   eh_defeito: boolean;
@@ -37,9 +67,12 @@ const LADO_ENVIO = 640;
  * o navegador recusa a camera; e por isso que a banca precisa do tunel.
  */
 export function Celular() {
-  const { data: projetos } = usarProjetos();
-  const projetoId = projetos?.[0]?.id;
-  const { data: projeto } = usarProjeto(projetoId);
+  // Com convite, nenhuma destas duas roda: `enabled: false` no hook de projeto
+  // e a lista pedida so quando nao ha convite.
+  const { data: projetos } = usarProjetos({ habilitado: CONVITE === null });
+  const [contexto, setContexto] = useState<ContextoConvite | null>(null);
+  const projetoId = CONVITE ? CONVITE.projetoId : projetos?.[0]?.id;
+  const { data: projeto } = usarProjeto(CONVITE ? undefined : projetoId);
 
   const refVideo = useRef<HTMLVideoElement>(null);
   const refCanvas = useRef<HTMLCanvasElement>(null);
@@ -62,6 +95,23 @@ export function Celular() {
   }, []);
 
   useEffect(() => parar, [parar]);
+
+  useEffect(() => {
+    if (!CONVITE) return;
+    fetch(
+      `/api/projetos/${CONVITE.projetoId}/playground/convite/contexto` +
+        `?convite=${encodeURIComponent(CONVITE.ticket)}`,
+    )
+      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+      .then(setContexto)
+      .catch((status) =>
+        setErro(
+          status === 401
+            ? "Este convite expirou. Peça um novo QR code."
+            : "Não consegui falar com o computador da bancada.",
+        ),
+      );
+  }, []);
 
   async function ligar() {
     setErro(null);
@@ -118,12 +168,26 @@ export function Celular() {
 
         const corpo = new FormData();
         corpo.append("arquivo", blob, "quadro.jpg");
-        const resposta = await fetch(`/api/projetos/${projetoId}/playground?conf=0.35`, {
-          method: "POST",
-          body: corpo,
-          headers: cabecalhoAuth(),
-        });
+        const credencial = CONVITE
+          ? `&convite=${encodeURIComponent(CONVITE.ticket)}`
+          : "";
+        const resposta = await fetch(
+          `/api/projetos/${projetoId}/playground?conf=0.35${credencial}`,
+          {
+            method: "POST",
+            body: corpo,
+            // Com convite não vai cabeçalho: a autorização inteira está na URL,
+            // e ela vale só para esta rota.
+            headers: CONVITE ? {} : cabecalhoAuth(),
+          },
+        );
         if (resposta.ok) setPredicao(await resposta.json());
+        // 429 é o teto de predições simultâneas: só pular o quadro. 401 é
+        // convite vencido no meio da demonstração, e aí a tela precisa dizer.
+        else if (resposta.status === 401 && CONVITE) {
+          setErro("O convite expirou. Peça um novo QR code.");
+          parar();
+        }
       } catch {
         /* quadro perdido: o próximo vem em 330 ms */
       } finally {
@@ -132,10 +196,10 @@ export function Celular() {
     }, INTERVALO_MS);
 
     return () => clearInterval(temporizador);
-  }, [ligada, projetoId]);
+  }, [ligada, projetoId, parar]);
 
-  const cor = (nome: string) =>
-    projeto?.classes.find((c) => c.nome === nome)?.cor ?? "#888888";
+  const classes = CONVITE ? contexto?.classes : projeto?.classes;
+  const cor = (nome: string) => classes?.find((c) => c.nome === nome)?.cor ?? "#888888";
   const temNC = predicao?.deteccoes.some((d) => d.eh_defeito) ?? false;
 
   return (
@@ -149,6 +213,14 @@ export function Celular() {
           Aponte a câmera para uma peça. O modelo roda no computador da bancada; o celular
           só manda a imagem.
         </p>
+        {CONVITE && contexto && (
+          <p className="mt-1.5 font-mono text-[11px] text-tinta-tenue">
+            {contexto.projeto_nome}
+            {contexto.modelo
+              ? ` · ${contexto.modelo} v${contexto.modelo_versao}`
+              : " · nenhum modelo ativo"}
+          </p>
+        )}
 
         {!seguro && (
           <p

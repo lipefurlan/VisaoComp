@@ -23,3 +23,32 @@ class PredicaoSaida(BaseModel):
     altura: int
     tempo_ms: float
     deteccoes: list[DeteccaoSaida]
+
+
+class ConviteSaida(BaseModel):
+    """Convite curto para a tela do celular (ADR-008)."""
+
+    projeto_id: int
+    ticket: str
+    expira_em_s: int
+    caminho: str
+
+
+class ClasseDoConvite(BaseModel):
+    nome: str
+    cor: str
+    eh_defeito: bool
+
+
+class ContextoConvite(BaseModel):
+    """O minimo que a tela do celular precisa saber sem estar autenticada.
+
+    Nao devolve contagem de imagens, sessoes, metricas nem qualquer numero do
+    projeto: um convite serve para apontar a camera, nao para conhecer a base.
+    """
+
+    projeto_id: int
+    projeto_nome: str
+    modelo: str | None
+    modelo_versao: int | None
+    classes: list[ClasseDoConvite]

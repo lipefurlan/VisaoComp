@@ -203,6 +203,68 @@ assim que a banca terminar. Registrar no `roteiro_banca.md` como passo obrigator
 
 ---
 
+## ADR-008 - Convite curto para a tela do celular, em vez de login
+**Data:** 05/09/2026 · **Status:** aceita, implementada · **Plano:** §16, §18 · **Sucede:** ADR-007
+
+**Contexto.** A ADR-007 fechou a F8 mas deixou uma consequencia escrita e nao resolvida:
+"um tunel expoe a plataforma inteira na internet enquanto estiver aberto". Ao revisar a
+tela `/celular` para publica-la num dominio proprio, o buraco ficou concreto: ela le o
+token do `localStorage`, entao um professor teria de DIGITAR usuario e senha no proprio
+celular para ver a deteccao - e o endereco publico traria junto uma tela de login aberta
+para qualquer um tentar.
+
+**As opcoes.**
+
+| Opcao | Veredito |
+|---|---|
+| Dar a senha do seed para a banca | a mesma credencial abre treino, dataset, dashboard e usuarios; e irrevogavel depois da banca |
+| Usuario "visitante" com perfil so-leitura | continua sendo senha permanente, e o perfil mais fraco ainda le o acervo inteiro |
+| Deixar `/celular` sem autenticacao nenhuma | a rota chama a GPU; qualquer varredura da internet vira carga na RTX 3060 |
+| **Convite curto assinado** | **escolhida** |
+
+**Decisao.** Reaproveitar o `tickets.py` que ja existe para as imagens da galeria (§16),
+com escopo novo `celular:<projeto_id>`:
+
+- `POST /projetos/{id}/playground/convite` - so admin ou supervisor - devolve o ticket e o
+  caminho `/celular?p=<id>&c=<ticket>` ja montado, porque quem le isso e um QR code.
+- O convite autoriza DUAS rotas: a predicao de um quadro e o contexto minimo para desenhar
+  as caixas com as cores certas. Nenhuma outra rota o aceita, e ha teste afirmando isso.
+- Validade padrao de 30 minutos, teto de 4 horas. Um convite de validade longa vira uma
+  senha permanente por descuido.
+- Quem recebe o convite nao emite outro: a validade nao se estende sozinha.
+
+**Por que um segredo na URL e aceitavel aqui, sendo que o token de acesso nunca pode ir.**
+E o mesmo argumento do `tickets.py`: o token de acesso vive 8 h e abre a plataforma
+inteira; o convite vive minutos e abre uma funcao. Ele vaza pelo historico do navegador e
+pelo log do servidor, e continua sendo pouco: no pior caso alguem manda fotos para a GPU
+durante meia hora.
+
+**Dois defeitos encontrados no caminho.**
+
+1. **A predicao rodava dentro do laco de eventos.** O endpoint e `async def` e chamava
+   `rede.predict` de forma bloqueante. Com um treino em curso a predicao cai para CPU e
+   leva segundos - e durante esses segundos a API inteira congelava para todo mundo,
+   incluindo o progresso do treino e o MJPEG da inspecao. Agora vai para o pool de threads.
+   Isso ja era um defeito com um usuario; com varios celulares seria a demonstracao parando
+   sozinha.
+
+2. **Nao havia teto de predicoes simultaneas.** Sao 6 GB de VRAM disputados com a inspecao
+   ao vivo. Ficou em 2 simultaneas com 2 s de espera; alem disso o servidor responde 429 e o
+   celular pula o quadro, que e melhor que degradar todo mundo.
+
+**O que isto NAO resolve.** O convite protege a rota do celular. As demais telas continuam
+atras de login, e um tunel aberto continua expondo a tela de login a internet. A regra da
+ADR-007 segue valendo: senhas do seed trocadas antes de abrir, e tunel fechado assim que a
+banca terminar.
+
+**Divida aceita conscientemente.** O `react-router` 6.x tem dois avisos moderados sem
+correcao na linha 6 (a correcao exige subir para a 7, mudanca maior). Os dois sao
+inalcancaveis aqui: o open redirect precisa de caminho controlado por terceiro em `<Link>`
+ou `navigate`, e todas as rotas do projeto sao literais; o outro so vale para hidratacao
+SSR, que este build nao faz. Reavaliar depois da banca, nao antes.
+
+---
+
 ## Go/no-go CUDA (D+1)
 **Status:** pendente - depende do Dia 0 (Python do python.org + driver >= 560).
 

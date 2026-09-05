@@ -77,8 +77,15 @@ export function urlArquivo(caminho: string, ticket: string): string {
   return `/api/arquivos/${caminho.split("/").map(encodeURIComponent).join("/")}?t=${ticket}`;
 }
 
-export function usarProjetos() {
-  return useQuery({ queryKey: ["projetos"], queryFn: () => api<Projeto[]>("/projetos") });
+export function usarProjetos({ habilitado = true }: { habilitado?: boolean } = {}) {
+  // `habilitado: false` existe para a tela do celular aberta por convite: la
+  // nao ha token, e disparar esta consulta so produziria um 401 na cara de quem
+  // veio ver a camera funcionar (ADR-008).
+  return useQuery({
+    queryKey: ["projetos"],
+    queryFn: () => api<Projeto[]>("/projetos"),
+    enabled: habilitado,
+  });
 }
 
 export function usarProjeto(id: number | undefined) {

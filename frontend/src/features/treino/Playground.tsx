@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { ErroApi } from "@/api/client";
 import { Alerta, Cartao, Pagina, Rotulo, Vazio, pct } from "@/components/ui";
+import { PainelConvite } from "@/features/celular/Convite";
 import { usarProjeto, usarProjetos } from "@/features/imagens/api";
 
 interface Deteccao {
@@ -235,6 +236,8 @@ export function Playground() {
               O playground não grava nada e não cria dataset. Serve para conferir rapidamente se
               o modelo ativo está enxergando o que você espera antes de levá-lo para a linha.
             </p>
+
+            <PainelConvite projetoId={projetoId} />
           </aside>
         </div>
       )}
