@@ -17,6 +17,7 @@ sse-starlette==2.3.6
 httpx==0.28.1
 psutil==7.0.0
 python-multipart==0.0.20
+email-validator==2.2.0
 
 # visao computacional (torch entra pelo requirements-gpu/ci)
 ultralytics==8.3.168

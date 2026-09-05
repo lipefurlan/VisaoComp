@@ -1,0 +1,44 @@
+"""Ponto de entrada. Um processo serve a API e o build do front (§5, §18)."""
+
+from __future__ import annotations
+
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+
+from app.api import auth, sistema
+from app.config import RAIZ_REPO, desligar_sync_ultralytics, obter_config
+
+DIST_FRONT = RAIZ_REPO / "frontend" / "dist"
+
+
+@asynccontextmanager
+async def ciclo_de_vida(_: FastAPI):
+    obter_config()
+    desligar_sync_ultralytics()
+    # F2: o TrainingScheduler (thread daemon) e iniciado aqui.
+    yield
+
+
+app = FastAPI(
+    title="VisaoComp",
+    description="Plataforma de visao computacional para inspecao de qualidade",
+    version="0.1.0",
+    lifespan=ciclo_de_vida,
+)
+
+app.include_router(auth.roteador, prefix="/api")
+app.include_router(sistema.roteador, prefix="/api")
+
+# O build do React e servido pelo mesmo processo: mesma origem, sem CORS (§18).
+if DIST_FRONT.is_dir():
+    app.mount("/assets", StaticFiles(directory=DIST_FRONT / "assets"), name="assets")
+
+    @app.get("/{caminho:path}", include_in_schema=False)
+    def spa(caminho: str) -> FileResponse:
+        arquivo = DIST_FRONT / caminho
+        if caminho and arquivo.is_file():
+            return FileResponse(arquivo)
+        return FileResponse(DIST_FRONT / "index.html")
