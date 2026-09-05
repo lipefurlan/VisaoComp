@@ -29,6 +29,22 @@ class Ambiente:
         return asdict(self)
 
 
+def _plataforma() -> str:
+    """`platform.release()` devolve "10" no Windows 11 - o build e quem separa os dois.
+
+    Este texto vai para o relatorio de treino e para a monografia, entao dizer
+    "Windows 10" numa maquina Windows 11 e um erro que se propaga.
+    """
+    sistema = platform.system()
+    if sistema != "Windows":
+        return f"{sistema} {platform.release()}"
+    try:
+        build = int(platform.version().split(".")[-1])
+    except (ValueError, IndexError):
+        return f"Windows {platform.release()}"
+    return f"Windows {'11' if build >= 22000 else '10'} (build {build})"
+
+
 def _versao(modulo: str) -> str | None:
     try:
         from importlib.metadata import version
@@ -70,7 +86,7 @@ def ler_ambiente() -> Ambiente:
 
     return Ambiente(
         python=sys.version.split()[0],
-        plataforma=f"{platform.system()} {platform.release()}",
+        plataforma=_plataforma(),
         torch_versao=torch_versao,
         torch_cuda=torch_cuda,
         cuda_disponivel=cuda_disponivel,

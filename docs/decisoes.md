@@ -67,6 +67,56 @@ em ingles (`repository`, `scheduler`, `worker`, `client`). UI e documentacao em 
 
 ---
 
+## ADR-005 - Design: a familia visual da Cerchia, recolorida para azul
+**Data:** 05/09/2026 · **Status:** aceita · **Plano:** §9
+
+**Contexto.** O Felipe ja mantem um design system proprio no `ds-bundle` do projeto
+WHATS-IA (marca Cerchia): `tokens/cores.css`, `tokens/paleta-pessoas.css` e as guidelines
+de cor e marca. Ele pediu que o VisaoComp use a mesma paleta e o mesmo padrao, em branco e
+azul. O DS e deliberadamente so a familia - cor e marca sao fixas; tipografia, espacamento,
+densidade, raio e sombra ficam livres.
+
+**Decisao.** Adotar o DS integralmente, com os mesmos NOMES de token (`--canvas`, `--tinta`,
+`--filete`, `--acento`, `--alerta`, `--falta`, `--dinheiro`), em `frontend/src/estilo/tokens.css`.
+A regra que governa tudo vem junto, sem mudanca: **cor e semantica, nunca decoracao**, com
+excecoes nomeadas. Nenhum hex literal em componente: toda cor sai de token.
+
+Mudancas em relacao a Cerchia, todas registradas no cabecalho do proprio `tokens.css`:
+
+1. **Acento azul `#2874aa`** no lugar do laranja `#d4622a`. Neutros quentes intactos.
+2. **Tons derivados mantem a proporcao medida no laranja** (`-leve` = 8% de tinta,
+   `-borda` = 28%), para o acento novo ter o mesmo peso visual nos fundos e bordas.
+3. **O degrau de luminancia entre acento e alerta encolheu, de proposito.** Na Cerchia o
+   alerta precisa ser 2,47x mais escuro que o acento porque laranja e vermelho sao hues
+   vizinhos. Azul e vermelho sao opostos: a hue faz a separacao. Medido, a troca melhora
+   dois numeros do original:
+
+   | | Cerchia | VisaoComp |
+   |---|---|---|
+   | texto branco sobre o acento (botao principal) | 3,76:1 (abaixo de AA) | **5,04:1** (AA) |
+   | acento x alerta apos simular deuteranopia | 1,75:1 | **2,09:1** |
+
+   O alerta continua mais escuro que o acento, entao a NC segue pesando mais que a marca.
+4. **A paleta de pessoas nao foi trazida.** Na Cerchia ela da ritmo a uma lista de
+   profissionais; aqui essa lista nao existe, e token de cor sem uso convida a decoracao.
+
+**Conforme x nao conforme.** Decidido com o Felipe: **conforme nao tem cor**. Na tabela de
+eventos, no dashboard e no HUD, a peca aprovada e o silencio da tela; so a NC acende, em
+`--alerta`; a indeterminada fica em `--tinta-tenue`. Isso serve a varredura de tres segundos
+do operador e respeita a proibicao "verde e dinheiro, e so".
+
+**Segunda excecao nomeada: a lampada virtual.** Os tokens `--lampada-ok` (verde de
+sinaleiro), `--lampada-nc` e `--lampada-apagada` existem e podem aparecer **apenas** no
+componente `Lampada`. Ela ganha o direito por nao ser um widget: e a replica de um andon de
+linha, objeto que o operador ja le no chao de fabrica sem pensar. Fora dela, verde volta a
+ser dinheiro. `--dinheiro` fica definido e sem uso enquanto o "custo evitado estimado" (M2)
+estiver cortado pela ADR-001.
+
+**Marca.** O VisaoComp nao carrega a logo da Cerchia: usa wordmark textual ate o nome do
+produto ser fechado (pendencia §21.7).
+
+---
+
 ## Go/no-go CUDA (D+1)
 **Status:** pendente - depende do Dia 0 (Python do python.org + driver >= 560).
 

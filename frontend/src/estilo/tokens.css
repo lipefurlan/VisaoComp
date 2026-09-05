@@ -1,0 +1,115 @@
+/*
+ * VisaoComp - paleta.
+ *
+ * Derivada do design system da Cerchia (`ds-bundle` do WHATS-IA). Os NOMES sao
+ * os mesmos, de proposito: `var(--acento)` aqui e `var(--acento)` la significam
+ * a mesma coisa, e e isso que faz os dois produtos se lerem como a mesma casa.
+ *
+ * A regra que governa a folha inteira, herdada sem mudanca:
+ *   COR E SEMANTICA, NUNCA DECORACAO
+ * com exececoes NOMEADAS - aqui sao duas, e ambas estao justificadas abaixo.
+ *
+ * O que mudou em relacao a Cerchia, e por que:
+ *
+ * 1. O acento e AZUL (#2874aa), nao o laranja (#d4622a). Os neutros quentes
+ *    ficaram intactos: e a mesma paleta, com outra identidade.
+ *
+ * 2. Os tons derivados mantem a PROPORCAO exata medida no laranja original
+ *    (-leve = 8% de tinta, -borda = 28%), para o acento novo ter o mesmo peso
+ *    visual que o antigo tinha nos seus fundos e bordas.
+ *
+ * 3. O degrau de luminancia entre acento e alerta encolheu de proposito.
+ *    Na Cerchia o alerta precisava ser 2,47x mais escuro que o acento porque
+ *    laranja e vermelho sao hues VIZINHOS - o DS registra que "a ferrugem era
+ *    vizinha do laranja e numa mesma tela o selo de alerta e o botao principal
+ *    ficavam quase iguais". Azul e vermelho sao hues opostos: a separacao vem
+ *    da hue, nao da luminancia. Medido:
+ *
+ *      contraste acento x alerta apos simular deuteranopia
+ *        Cerchia (laranja x vermelho) ... 1,75:1
+ *        VisaoComp (azul x vermelho) .... 2,09:1   <- separa melhor
+ *
+ *      texto branco sobre o acento (botao principal)
+ *        Cerchia ....... 3,76:1  (abaixo de AA)
+ *        VisaoComp ..... 5,04:1  (AA para texto normal)
+ *
+ *    O alerta continua mais escuro que o acento, entao a NC segue pesando mais
+ *    na tela do que a marca.
+ *
+ * 4. A paleta de pessoas da Cerchia NAO foi trazida. La ela se justifica por
+ *    dar ritmo a uma lista de profissionais; aqui nao existe essa lista, e
+ *    tokens de cor sem uso so convidam a decoracao.
+ */
+
+:root {
+  /* ---- Fundo e superficie ---------------------------------------------
+   * Branco quase puro, com um resto de calor. Identico a Cerchia.
+   */
+  --canvas: #faf9f7;       /* fundo da pagina */
+  --superficie: #ffffff;   /* cartao, barra, modal */
+  --superficie-2: #ffffff; /* superficie sobre superficie (botao, campo) */
+
+  /* ---- Tinta ----------------------------------------------------------
+   * Preto quente, nunca #000. Hierarquia por tinta, nao por peso.
+   */
+  --tinta: #14120f;       /* texto principal */
+  --tinta-fraca: #5c5852; /* texto secundario, apoio */
+  --tinta-tenue: #8d8882; /* rotulo, meta, placeholder */
+
+  /* ---- Filete ---------------------------------------------------------
+   * A divisoria. Filete, nao sombra - a densidade vem da linha fina.
+   * Sombra fica para o que flutua de verdade (modal, menu aberto).
+   */
+  --filete: #e9e6e1;       /* divisoria padrao */
+  --filete-forte: #d3cfc8; /* borda de controle (botao, campo) */
+
+  /* ---- ACENTO - identidade, nunca estado ------------------------------
+   * O azul diz "isto e o VisaoComp": item ativo do menu, botao principal,
+   * chip ligado, foco de teclado.
+   *
+   * NUNCA pode significar "sucesso", "atencao", "conforme" ou "concluido".
+   * Se virar semantico, a leitura de cor da tela inteira se perde.
+   */
+  --acento: #2874aa;
+  --acento-leve: #eef4f8;  /* fundo de estado ligado */
+  --acento-borda: #c3d8e7;
+
+  /* ---- ALERTA - precisa de voce ---------------------------------------
+   * A nao conformidade. Mais escuro que o acento, para pesar mais que a marca.
+   */
+  --alerta: #a3261f;
+  --alerta-leve: #fbebe9;
+  --alerta-borda: #f0cdc9;
+
+  /* Falta / ausencia. Mesmo tom do alerta, nome proprio porque a intencao e
+     outra: nao e urgencia, e buraco - imagem sem rotulo, campo obrigatorio
+     vazio, dataset sem sessao de validacao. */
+  --falta: #a3261f;
+
+  /* ---- DINHEIRO - verde e dinheiro, e so ------------------------------
+   * Definido e HOJE SEM USO: o "custo evitado estimado" e M2 e esta cortado
+   * pela ADR-001. Fica reservado para quando voltar. Nao usar para "ok".
+   */
+  --dinheiro: #2f6b45;
+  --dinheiro-leve: #edf3ef;
+  --dinheiro-borda: #c9ded1;
+
+  /* ---- EXCECAO NOMEADA: a lampada virtual -----------------------------
+   * A unica cor nao-semantica pela regra geral, e ela ganha o direito por
+   * nao ser um widget: e a replica de um sinaleiro de linha, o objeto que o
+   * operador ja le no chao de fabrica sem pensar. Fora da lampada, "peca
+   * conforme" NAO tem cor - e o silencio da tela.
+   *
+   * Estes tokens so podem aparecer no componente Lampada. Em qualquer outro
+   * lugar, verde volta a ser dinheiro.
+   */
+  --lampada-ok: #2f8f5b;
+  --lampada-nc: var(--alerta);
+  --lampada-apagada: #cfcbc4;
+
+  /* ---- Marca ----------------------------------------------------------
+   * O wordmark herda a cor do contexto em vez de ficar preso no arquivo.
+   */
+  --marca-ink: var(--tinta);
+  --marca-acento: var(--acento);
+}

@@ -1,0 +1,33 @@
+/* Os tokens vem primeiro: as utilidades do Tailwind resolvem para var(--...). */
+@import "./tokens.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  /* Unico default de pagina, como no DS original: fundo e tinta. */
+  body {
+    @apply bg-canvas text-tinta font-sans antialiased;
+  }
+
+  /* Foco visivel em tudo que recebe teclado: o acento e identidade, e foco
+     e identidade da aplicacao respondendo - nao um estado do dado. */
+  :focus-visible {
+    @apply outline-none ring-2 ring-acento ring-offset-2 ring-offset-canvas;
+  }
+
+  /* O operador usa a tela em pe, de relance: nada de animacao gratuita. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
