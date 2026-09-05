@@ -23,6 +23,24 @@ Nao entregue da F0: `alembic` rodando na venv definitiva (depende do Dia 0).
 
 ---
 
+## F1 - Coleta minima
+
+| Criterio de aceite (§14) | Estado |
+|---|---|
+| `Modelo_Tubos/data` importado: 108 img, 245 caixas, **4 blocos** | **cumprido** - conferido contra os numeros do §2.1: blocos de 2, 2, 86 e 18 imagens, 135 defeito / 110 normal |
+| 4 fotos brutas de `Fotos_Tubos_2` como "sem rotulo" | **cumprido** - as 112 fotos foram importadas, 108 deduplicadas por sha256 e 4 entraram (bloco 18:33-18:36) |
+| Sessoes rig-A, rig-B, celular-C, celular-D | **bloqueado** - dependem da campanha de captura, que depende dos tubos fisicos (§21.2) |
+
+Entregue: CRUD de projeto, classes criadas a partir do `classes.txt` (mapeadas por NOME,
+nunca por ordem), sessoes de captura inferidas por gap de 3 min, ingestao com
+`exif_transpose` + original + versao 1600 px + thumb 320 px + sha256, importacao de pasta e
+de ZIP (com protecao contra path traversal e zip bomb), galeria com filtro por sessao e por
+status, e ticket HMAC para as URLs de `<img>`.
+
+Cortado por ser M2 (ADR-001): captura pela webcam do navegador e painel de cobertura.
+
+---
+
 ## Dia 0 - pendente, bloqueia o resto
 
 Sem estes quatro itens nao ha venv definitiva, nem torch cu126, nem go/no-go, nem F2.

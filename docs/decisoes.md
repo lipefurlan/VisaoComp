@@ -115,6 +115,14 @@ estiver cortado pela ADR-001.
 **Marca.** O VisaoComp nao carrega a logo da Cerchia: usa wordmark textual ate o nome do
 produto ser fechado (pendencia §21.7).
 
+**Terceiro caso, descoberto na F1: a cor das classes.** `classes.cor` guarda um hex escolhido
+pelo usuario (paleta Tableau 10 como padrao) e aparece como hex literal na UI - no chip da
+classe e, na F3, nas caixas do editor. Isso NAO viola a regra: e o mesmo direito da paleta de
+pessoas da Cerchia. A cor da classe e **dado**, nao decisao de desenho; e deterministica por
+classe; e existe para que o chip na galeria, a caixa no editor e a legenda da matriz de
+confusao concordem. Se divergissem, o usuario veria a caixa azul na imagem e "Tubo Com
+Defeito" em outra cor na legenda, e nao ligaria uma coisa a outra.
+
 ---
 
 ## Go/no-go CUDA (D+1)

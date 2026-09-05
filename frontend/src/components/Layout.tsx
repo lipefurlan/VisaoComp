@@ -15,18 +15,25 @@ import { NavLink, Outlet } from "react-router-dom";
 import { Marca } from "@/components/Marca";
 import { usarAuth } from "@/features/auth/estado";
 
-/** `fase` marca o que ainda nao existe: a tela abre e diz em que fase chega. */
-const SECOES = [
+interface Secao {
+  para: string;
+  rotulo: string;
+  Icone: typeof Cpu;
+  /** Presente enquanto a tela nao existe: o menu diz em que fase ela chega. */
+  fase?: string;
+}
+
+const SECOES: Secao[] = [
   { para: "/inspecao", rotulo: "Inspeção", Icone: Activity, fase: "F5" },
   { para: "/dashboard", rotulo: "Dashboard", Icone: BarChart3, fase: "F6" },
   { para: "/historico", rotulo: "Histórico", Icone: History, fase: "F6" },
-  { para: "/imagens", rotulo: "Imagens", Icone: Images, fase: "F1" },
+  { para: "/imagens", rotulo: "Imagens", Icone: Images },
   { para: "/rotular", rotulo: "Rotular", Icone: SquareDashedMousePointer, fase: "F3" },
   { para: "/datasets", rotulo: "Datasets", Icone: Boxes, fase: "F2" },
   { para: "/treinos", rotulo: "Treinos", Icone: Cpu, fase: "F2" },
   { para: "/modelos", rotulo: "Modelos", Icone: Camera, fase: "F4" },
   { para: "/configuracoes", rotulo: "Configurações", Icone: Settings, fase: "F6" },
-] as const;
+];
 
 export function Layout() {
   const usuario = usarAuth((e) => e.usuario);

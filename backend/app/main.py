@@ -8,7 +8,7 @@ from fastapi import FastAPI
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from app.api import auth, sistema
+from app.api import arquivos, auth, projetos, sistema
 from app.config import RAIZ_REPO, desligar_sync_ultralytics, obter_config
 
 DIST_FRONT = RAIZ_REPO / "frontend" / "dist"
@@ -31,6 +31,8 @@ app = FastAPI(
 
 app.include_router(auth.roteador, prefix="/api")
 app.include_router(sistema.roteador, prefix="/api")
+app.include_router(projetos.roteador, prefix="/api")
+app.include_router(arquivos.roteador, prefix="/api")
 
 # O build do React e servido pelo mesmo processo: mesma origem, sem CORS (§18).
 if DIST_FRONT.is_dir():
