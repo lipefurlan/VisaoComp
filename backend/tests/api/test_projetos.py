@@ -261,6 +261,36 @@ class TestArquivos:
 
         assert r.status_code == 403
 
+    def test_ticket_valido_nao_le_fora_da_pasta_do_projeto(self, cliente, projeto_com_imagens):
+        """Regressao: o prefixo valido do caminho autorizava o ticket, e o resto
+        subia de novo com `..`.
+
+        `demo/tubos/../../app.db` mantinha o prefixo que valida o ticket, resolvia
+        para o SQLite inteiro (com os hashes de senha) e continuava "dentro do
+        storage", que era a unica coisa conferida. O mesmo truque alcancava a
+        pasta de outra empresa. Agora o alvo RESOLVIDO tem de cair dentro da
+        pasta deste projeto.
+        """
+        from app.config import obter_config
+
+        projeto, cabecalho = projeto_com_imagens
+        ticket = cliente.get(f"/api/projetos/{projeto['id']}/imagens", headers=cabecalho).json()[
+            "ticket"
+        ]
+        raiz = obter_config().STORAGE_ROOT
+        (raiz / "app.db").write_bytes(b"SQLite format 3 -- hash-de-senha")
+        alheia = raiz / "outra-empresa" / "proj" / "images"
+        alheia.mkdir(parents=True, exist_ok=True)
+        (alheia / "x.jpg").write_bytes(b"FOTO DE OUTRA EMPRESA")
+
+        banco = cliente.get(f"/api/arquivos/demo/tubos/%2e%2e/%2e%2e/app.db?t={ticket}")
+        outra = cliente.get(
+            f"/api/arquivos/demo/tubos/%2e%2e/%2e%2e/outra-empresa/proj/images/x.jpg?t={ticket}"
+        )
+
+        assert banco.status_code == 403
+        assert outra.status_code == 403
+
     def test_path_traversal_e_recusado(self, cliente, projeto_com_imagens):
         """`../` percent-encoded: sobrevive a normalizacao da URL e chega na rota.
 

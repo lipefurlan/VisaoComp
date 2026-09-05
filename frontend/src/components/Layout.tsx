@@ -28,10 +28,10 @@ const SECOES: Secao[] = [
   { para: "/dashboard", rotulo: "Dashboard", Icone: BarChart3, fase: "F6" },
   { para: "/historico", rotulo: "Histórico", Icone: History, fase: "F6" },
   { para: "/imagens", rotulo: "Imagens", Icone: Images },
-  { para: "/rotular", rotulo: "Rotular", Icone: SquareDashedMousePointer, fase: "F3" },
-  { para: "/datasets", rotulo: "Datasets", Icone: Boxes, fase: "F2" },
-  { para: "/treinos", rotulo: "Treinos", Icone: Cpu, fase: "F2" },
-  { para: "/modelos", rotulo: "Modelos", Icone: Camera, fase: "F4" },
+  { para: "/rotular", rotulo: "Rotular", Icone: SquareDashedMousePointer },
+  { para: "/datasets", rotulo: "Datasets", Icone: Boxes },
+  { para: "/treinos", rotulo: "Treinos", Icone: Cpu },
+  { para: "/modelos", rotulo: "Modelos", Icone: Camera },
   { para: "/configuracoes", rotulo: "Configurações", Icone: Settings, fase: "F6" },
 ];
 

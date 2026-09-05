@@ -12,7 +12,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core import tickets
-from app.core.storage import absoluto, raiz
+from app.core.storage import absoluto, pasta_projeto
 from app.db import obter_sessao
 from app.models.empresa import Empresa
 from app.models.projeto import Projeto
@@ -28,16 +28,8 @@ def servir(
     t: str = Query(description="Ticket do escopo do projeto"),
     sessao: Session = Depends(obter_sessao),
 ) -> FileResponse:
-    alvo = absoluto(caminho).resolve()
-
-    # Path traversal: `..` no caminho nao pode sair do storage.
-    try:
-        alvo.relative_to(raiz().resolve())
-    except ValueError as exc:
-        raise RECUSADO from exc
-
-    # O caminho no storage e `<empresa>/<projeto>/...`, entao ele proprio diz a
-    # quem o arquivo pertence - e o ticket precisa ser daquele projeto.
+    # O caminho no storage e `<empresa>/<projeto>/...`, entao o proprio prefixo
+    # diz a quem o arquivo pertence - e o ticket precisa ser daquele projeto.
     partes = caminho.split("/")
     if len(partes) < 3:
         raise RECUSADO
@@ -49,6 +41,23 @@ def servir(
     )
     if projeto_id is None or not tickets.verificar(t, f"projeto:{projeto_id}"):
         raise RECUSADO
+
+    # O alvo RESOLVIDO tem de cair dentro da pasta DESTE projeto, nao apenas
+    # dentro do storage.
+    #
+    # Conferir so contra a raiz do storage era um buraco de verdade: o prefixo
+    # `demo/tubos/` continua valendo o ticket mesmo quando o resto do caminho
+    # sobe de novo com `..`. Um ticket legitimo da galeria servia
+    # `demo/tubos/../../app.db` - o banco inteiro, com os hashes de senha - e
+    # `demo/tubos/../../outra-empresa/.../foto.jpg`, furando o isolamento entre
+    # empresas. O caminho cru diz uma coisa e o caminho resolvido faz outra;
+    # a autorizacao tem de olhar para o resolvido.
+    alvo = absoluto(caminho).resolve()
+    pasta_do_projeto = pasta_projeto(partes[0], partes[1]).resolve()
+    try:
+        alvo.relative_to(pasta_do_projeto)
+    except ValueError as exc:
+        raise RECUSADO from exc
 
     if not alvo.is_file():
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Arquivo nao encontrado")
