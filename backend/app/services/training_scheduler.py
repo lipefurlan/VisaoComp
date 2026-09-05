@@ -26,7 +26,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 import psutil
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
 from app.config import RAIZ_REPO, obter_config
@@ -60,9 +60,31 @@ class TrainingScheduler:
         if self._thread and self._thread.is_alive():
             return
         self._parar.clear()
+        self._reconciliar_orfaos()
         self._thread = threading.Thread(target=self._laco, name="training-scheduler", daemon=True)
         self._thread.start()
         log.info("scheduler de treino iniciado")
+
+    def _reconciliar_orfaos(self) -> None:
+        """Treinos marcados `executando` cujo processo morreu junto com a API.
+
+        Sem isto a fila trava para sempre: o tick recusa lancar enquanto houver
+        um `executando`, e esse registro nunca mais muda sozinho porque o
+        processo que o alimentava nao existe mais.
+        """
+        try:
+            with SessionLocal() as sessao:
+                for treino in self.orfaos(sessao):
+                    treino.status = StatusTreino.falhou
+                    treino.erro = (
+                        "a API foi encerrada durante este treino; o processo nao "
+                        "sobreviveu. O last.pt pode estar na pasta do run."
+                    )
+                    treino.finalizado_em = datetime.now(UTC)
+                    log.warning("treino %s reconciliado como falhou (orfao)", treino.id)
+                sessao.commit()
+        except Exception:
+            log.exception("reconciliar treinos orfaos")
 
     def encerrar(self) -> None:
         self._parar.set()
@@ -110,6 +132,29 @@ class TrainingScheduler:
     # ---- lancamento ----------------------------------------------------
 
     def _lancar(self, sessao: Session, treino: Treino) -> None:
+        # Reivindica a linha ANTES de qualquer trabalho, com UPDATE condicional.
+        #
+        # Entre o SELECT que escolheu este treino e o lancamento passam dezenas a
+        # centenas de ms (mkdir, liberar GPU, params.json, Popen). Nesse intervalo
+        # o handler HTTP de cancelamento pode escrever `cancelado` - e antes desta
+        # reivindicacao o commit final aqui sobrescrevia aquilo, fazendo um treino
+        # cancelado rodar ate o fim. Na ordem inversa, o `cancelado` chegava depois
+        # e o worker ficava orfao: vivo, nunca mais acompanhado (o tick so olha
+        # `executando`) e com a fila lancando o proximo por cima - dois processos
+        # CUDA nos mesmos 6 GB.
+        #
+        # Com o UPDATE condicional so um dos dois vence, e o perdedor enxerga isso.
+        reivindicou = sessao.execute(
+            update(Treino)
+            .where(Treino.id == treino.id, Treino.status == StatusTreino.na_fila)
+            .values(status=StatusTreino.executando, iniciado_em=datetime.now(UTC))
+        ).rowcount
+        sessao.commit()
+        if not reivindicou:
+            log.info("treino %s ja nao estava na fila; nao lancado", treino.id)
+            return
+        sessao.refresh(treino)
+
         pasta = Path(treino.pasta)
         pasta.mkdir(parents=True, exist_ok=True)
         (pasta / "CANCEL").unlink(missing_ok=True)
@@ -159,8 +204,7 @@ class TrainingScheduler:
             treino.pid_create_time = psutil.Process(processo.pid).create_time()
         except psutil.Error:
             treino.pid_create_time = None
-        treino.status = StatusTreino.executando
-        treino.iniciado_em = datetime.now(UTC)
+        # `status` e `iniciado_em` ja foram gravados na reivindicacao acima.
         sessao.commit()
         log.info("treino %s lancado (pid %s)", treino.id, processo.pid)
 

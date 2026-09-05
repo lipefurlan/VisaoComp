@@ -11,7 +11,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 from sse_starlette.sse import EventSourceResponse
 
@@ -237,11 +237,24 @@ def cancelar(
     usuario: Usuario = Depends(exigir_perfis("admin", "supervisor")),
 ) -> Treino:
     treino = _treino_do_usuario(sessao, projeto_id, treino_id, usuario)
+
     if treino.status is StatusTreino.na_fila:
-        treino.status = StatusTreino.cancelado
-        treino.finalizado_em = datetime.now(UTC)
+        # UPDATE condicional, nao leitura-e-escrita. O scheduler roda em outra
+        # thread com outra Session: entre o SELECT acima e o commit, ele pode ter
+        # reivindicado este treino e lancado o subprocesso. Um `SET status=...`
+        # simples sobrescreveria `executando` e o worker viraria orfao - vivo,
+        # nunca mais acompanhado, com a fila andando por cima dele.
+        alterou = sessao.execute(
+            update(Treino)
+            .where(Treino.id == treino.id, Treino.status == StatusTreino.na_fila)
+            .values(status=StatusTreino.cancelado, finalizado_em=datetime.now(UTC))
+        ).rowcount
         sessao.commit()
-        return treino
+        sessao.refresh(treino)
+        if alterou:
+            return treino
+        # Perdemos a corrida: ele ja esta executando. Segue pelo caminho abaixo.
+
     if treino.status is not StatusTreino.executando:
         raise HTTPException(status.HTTP_409_CONFLICT, f"Treino ja esta '{treino.status.value}'")
     scheduler.cancelar(treino, forcar=forcar)
