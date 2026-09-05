@@ -41,7 +41,46 @@ Cortado por ser M2 (ADR-001): captura pela webcam do navegador e painel de cober
 
 ---
 
-## Dia 0 - pendente, bloqueia o resto
+## F2 - Split e treino
+
+| Criterio de aceite (§14) | Estado |
+|---|---|
+| Preset Rapido ao vivo < 3 min com progresso | **cumprido** - 8 epocas na RTX 3060 em **25 s** |
+| `melhor_epoca > 0` e ficha completa | **cumprido** - melhor_epoca=8, calculada do `epochs.jsonl` |
+| Teste Windows de `os.replace` verde | pendente (o mecanismo tolerante existe; falta o teste dedicado) |
+| Treino offline funciona | **cumprido** - pesos e fontes pre-baixados em `weights/` e `YOLO_CONFIG_DIR` |
+| `v1-oficial` (1 seed) | pendente - depende do dataset v2, que depende da campanha |
+
+Go/no-go CUDA aprovado (17 s a epoca no coco8). Dois achados registrados na ADR:
+o comando do §13 precisa de `workers=0` no Windows, e `expandable_segments` e
+no-op nesta plataforma.
+
+---
+
+## F3 - Rotulagem
+
+| Criterio de aceite (§14) | Estado |
+|---|---|
+| `.txt` identicos em formato aos do Label Studio | **cumprido** - export.zip conferido no teste |
+| Editor react-konva | **cortado** pela ADR-001; o caminho e o Label Studio |
+| Rotular as fotos da campanha | pendente - depende da campanha |
+
+---
+
+## F4 - Avaliacao, modelos e v2
+
+| Criterio de aceite (§14) | Estado |
+|---|---|
+| `evaluate` em subprocesso | **cumprido** - rodou na GPU em 9 s, com matriz e curvas |
+| `conf_sugerida` das classes de defeito | **cumprido** - argmax de F1, deu 0,05 no modelo de 8 epocas |
+| Flag `contaminado` | **cumprido** - por sha256, com 11 testes |
+| Promover / ativar com `implantacoes` e rollback | **cumprido** |
+| **v2-oficial com teste congelado** | **bloqueado** - depende da campanha de captura (§21.2) |
+| Pacote `my_model.zip`, latencia CPU x GPU, predizer-lote | pendente |
+
+---
+
+## Dia 0 - CONCLUIDO em 05/09/2026
 
 Sem estes quatro itens nao ha venv definitiva, nem torch cu126, nem go/no-go, nem F2.
 

@@ -7,6 +7,15 @@ from app.models.empresa import Empresa
 from app.models.imagem import Anotacao, Imagem, OrigemAnotacao, StatusImagem
 from app.models.licenca import Licenca
 from app.models.linha import Linha
+from app.models.modelo import (
+    Avaliacao,
+    Implantacao,
+    Job,
+    Modelo,
+    OrigemModelo,
+    StatusJob,
+    TipoJob,
+)
 from app.models.projeto import Projeto
 from app.models.sessao import OrigemSessao, SessaoCaptura
 from app.models.treino import OrigemTreino, StatusTreino, Treino, TreinoEpoca
@@ -14,23 +23,30 @@ from app.models.usuario import Perfil, Usuario
 
 __all__ = [
     "Anotacao",
+    "Avaliacao",
     "Base",
     "Classe",
     "Dataset",
     "DatasetImagem",
     "Empresa",
     "Imagem",
+    "Implantacao",
+    "Job",
     "Licenca",
     "Linha",
     "OrigemAnotacao",
     "ModoSplit",
+    "Modelo",
+    "OrigemModelo",
     "OrigemSessao",
     "Particao",
     "Perfil",
     "Projeto",
     "OrigemTreino",
     "SessaoCaptura",
+    "StatusJob",
     "StatusTreino",
+    "TipoJob",
     "Treino",
     "TreinoEpoca",
     "StatusImagem",

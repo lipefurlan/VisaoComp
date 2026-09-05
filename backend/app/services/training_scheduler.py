@@ -26,11 +26,12 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 import psutil
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.config import RAIZ_REPO, obter_config
 from app.db import SessionLocal
+from app.models.modelo import Job, StatusJob, TipoJob
 from app.models.treino import StatusTreino, Treino, TreinoEpoca
 
 log = logging.getLogger("scheduler")
@@ -51,6 +52,7 @@ class TrainingScheduler:
         self._processos: dict[int, subprocess.Popen] = {}
         # Offset ja consumido de cada epochs.jsonl, por treino.
         self._offsets: dict[int, int] = {}
+        self._processos_job: dict[int, subprocess.Popen] = {}
 
     # ---- ciclo de vida -------------------------------------------------
 
@@ -85,6 +87,10 @@ class TrainingScheduler:
         )
         for treino in executando:
             self._acompanhar(sessao, treino)
+
+        # Jobs curtos (avaliar, exportar) andam mesmo com treino ativo, mas em
+        # CPU: disputar VRAM com um treino de 18 min e como perder os dois.
+        self._tick_jobs(sessao, treino_ativo=bool(executando))
 
         if executando:
             return  # 1 treino por vez: a GPU tem 6 GB
@@ -332,6 +338,112 @@ class TrainingScheduler:
             return PESO_MAP50 * (e.map50 or 0.0) + PESO_MAP50_95 * (e.map50_95 or 0.0)
 
         return max(epocas, key=pontuacao).epoca
+
+    # ---- jobs (avaliar / exportar / predizer) ---------------------------
+
+    MODULOS_JOB = {
+        TipoJob.avaliar: "app.workers.evaluate",
+    }
+
+    def _tick_jobs(self, sessao: Session, *, treino_ativo: bool) -> None:
+        for job in sessao.scalars(select(Job).where(Job.status == StatusJob.executando)).all():
+            self._acompanhar_job(sessao, job)
+
+        em_curso = sessao.scalar(
+            select(func.count(Job.id)).where(Job.status == StatusJob.executando)
+        )
+        if em_curso:
+            return  # 1 job por vez alem do treino
+
+        proximo = sessao.scalars(
+            select(Job).where(Job.status == StatusJob.na_fila).order_by(Job.id)
+        ).first()
+        if proximo is not None:
+            self._lancar_job(sessao, proximo, treino_ativo=treino_ativo)
+
+    def _lancar_job(self, sessao: Session, job: Job, *, treino_ativo: bool) -> None:
+        modulo = self.MODULOS_JOB.get(job.tipo)
+        if modulo is None:
+            job.status = StatusJob.falhou
+            job.erro = f"tipo de job '{job.tipo.value}' ainda nao implementado"
+            job.finalizado_em = datetime.now(UTC)
+            sessao.commit()
+            return
+
+        pasta = Path(job.pasta)
+        pasta.mkdir(parents=True, exist_ok=True)
+        parametros = dict(job.params_json)
+        if treino_ativo:
+            parametros["device"] = "cpu"
+        (pasta / "params.json").write_text(
+            json.dumps(parametros, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+
+        cfg = obter_config()
+        flags = 0
+        if sys.platform == "win32":
+            flags = subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.CREATE_NO_WINDOW
+        try:
+            registro = open(pasta / "job.log", "a", encoding="utf-8", errors="replace")  # noqa: SIM115
+            processo = subprocess.Popen(
+                [sys.executable, "-m", modulo, "--pasta", str(pasta)],
+                cwd=str(PASTA_PESOS),
+                stdout=registro,
+                stderr=subprocess.STDOUT,
+                creationflags=flags,
+                env={
+                    **os.environ,
+                    "PYTHONUNBUFFERED": "1",
+                    "PYTHONPATH": str(RAIZ_BACKEND),
+                    "YOLO_CONFIG_DIR": str(cfg.YOLO_CONFIG_DIR),
+                },
+            )
+        except OSError as excecao:
+            job.status = StatusJob.falhou
+            job.erro = f"nao foi possivel lancar o job: {excecao}"
+            job.finalizado_em = datetime.now(UTC)
+            sessao.commit()
+            return
+
+        self._processos_job[job.id] = processo
+        job.pid = processo.pid
+        try:
+            job.pid_create_time = psutil.Process(processo.pid).create_time()
+        except psutil.Error:
+            job.pid_create_time = None
+        job.status = StatusJob.executando
+        sessao.commit()
+        log.info("job %s (%s) lancado (pid %s)", job.id, job.tipo.value, processo.pid)
+
+    def _acompanhar_job(self, sessao: Session, job: Job) -> None:
+        concluido = Path(job.pasta) / "done.json"
+        if concluido.exists():
+            try:
+                dados = json.loads(concluido.read_bytes())
+            except (OSError, ValueError):
+                return
+            job.status = (
+                StatusJob.concluido if dados.get("status") == "concluido" else StatusJob.falhou
+            )
+            job.resultado_json = dados
+            job.erro = dados.get("erro")
+            job.progresso = 1.0
+            job.finalizado_em = datetime.now(UTC)
+            sessao.commit()
+            self._processos_job.pop(job.id, None)
+            return
+
+        processo = self._processos_job.get(job.id)
+        morreu = (
+            processo.poll() is not None
+            if processo is not None
+            else (job.pid is None or not psutil.pid_exists(job.pid))
+        )
+        if morreu:
+            job.status = StatusJob.falhou
+            job.erro = "processo encerrado inesperadamente; veja job.log"
+            job.finalizado_em = datetime.now(UTC)
+            sessao.commit()
 
     # ---- cancelamento --------------------------------------------------
 

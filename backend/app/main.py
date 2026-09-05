@@ -8,7 +8,16 @@ from fastapi import FastAPI
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from app.api import arquivos, auth, datasets, projetos, rotulagem, sistema, treinos
+from app.api import (
+    arquivos,
+    auth,
+    datasets,
+    modelos,
+    projetos,
+    rotulagem,
+    sistema,
+    treinos,
+)
 from app.config import RAIZ_REPO, desligar_sync_ultralytics, obter_config
 from app.services.training_scheduler import scheduler
 
@@ -39,6 +48,7 @@ app.include_router(projetos.roteador, prefix="/api")
 app.include_router(datasets.roteador, prefix="/api")
 app.include_router(treinos.roteador, prefix="/api")
 app.include_router(rotulagem.roteador, prefix="/api")
+app.include_router(modelos.roteador, prefix="/api")
 app.include_router(arquivos.roteador, prefix="/api")
 
 # O build do React e servido pelo mesmo processo: mesma origem, sem CORS (§18).
