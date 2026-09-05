@@ -42,6 +42,48 @@ nvidia-smi --query-gpu=driver_version --format=csv           # deve ser >= 560
 
 ---
 
+---
+
+## O que a plataforma faz hoje
+
+Todo o fluxo do vídeo do Edje Electronics, sem terminal:
+
+| Tela | O que faz |
+|---|---|
+| **Guia de captura** | metas de fotos/cenas/sessões com o estado real do projeto ao lado |
+| **Imagens** | upload e importação de export YOLO (pasta ou ZIP); duplicatas ignoradas por sha256 |
+| **Rotular** | editor de caixas: arrastar, `1..9` para classe, `Delete`, setas com auto-salvamento |
+| **Datasets** | split aleatório ou por sessão, com prévia antes de gravar e limitações declaradas |
+| **Treinos** | presets com VRAM real, progresso por época, métricas e o comando `yolo` equivalente |
+| **Modelos** | promover, ativar, avaliar — com selo de métrica contaminada |
+| **Playground** | testar uma imagem solta contra o modelo ativo |
+| **Inspeção** | vídeo ao vivo, contagem por peça, lâmpada, webhook, tempo de resposta |
+| **Dashboard** | taxa de NC, Pareto por classe, latência contra a meta da linha |
+| **Histórico** | sessões com drill-down e exportação CSV |
+| **Celular** | modo demonstração pelo navegador do aparelho (precisa de HTTPS) |
+
+Medido nesta máquina (RTX 3060 Laptop 6 GB):
+
+    treino "Rápido" (8 épocas, 108 imagens) ....  25 s
+    avaliação em subprocesso ...................   9 s
+    inspeção sobre vídeo 1280x720 .............. 26,7 FPS
+
+---
+
+## Antes da banca
+
+Leia [`docs/roteiro_banca.md`](docs/roteiro_banca.md). Em resumo:
+
+```powershell
+.eset_demo.ps1     # banco limpo + seed + runs oficiais
+.un_demo.ps1       # build do front, uvicorn sem --reload, checa CUDA e VRAM
+```
+
+Depois **teste a captura** pela tela de Inspeção e faça **um ensaio com o Wi-Fi desligado** —
+é o que prova que nada é baixado no meio da apresentação.
+
+---
+
 ## Rodando localmente
 
 ### Backend

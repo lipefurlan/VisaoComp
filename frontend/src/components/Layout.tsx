@@ -10,6 +10,7 @@ import {
   Images,
   LogOut,
   Settings,
+  Smartphone,
   SquareDashedMousePointer,
 } from "lucide-react";
 import { NavLink, Outlet } from "react-router-dom";
@@ -36,6 +37,7 @@ const SECOES: Secao[] = [
   { para: "/treinos", rotulo: "Treinos", Icone: Cpu },
   { para: "/modelos", rotulo: "Modelos", Icone: Camera },
   { para: "/playground", rotulo: "Playground", Icone: FlaskConical },
+  { para: "/celular", rotulo: "Celular", Icone: Smartphone },
   { para: "/configuracoes", rotulo: "Configurações", Icone: Settings, fase: "F6" },
 ];
 

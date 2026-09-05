@@ -2,6 +2,7 @@ import { createBrowserRouter } from "react-router-dom";
 
 import { EmBreve } from "@/components/EmBreve";
 import { Layout } from "@/components/Layout";
+import { Celular } from "@/features/celular/Celular";
 import { Guia } from "@/features/imagens/Guia";
 import { Dashboard } from "@/features/gestao/Dashboard";
 import { Historico } from "@/features/gestao/Historico";
@@ -19,6 +20,8 @@ const PENDENTES = [
 ] as const;
 
 export const router = createBrowserRouter([
+  // Sem o Layout: no celular a barra lateral so rouba tela (ADR-007).
+  { path: "/celular", element: <Celular /> },
   {
     path: "/",
     element: <Layout />,

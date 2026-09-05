@@ -81,6 +81,62 @@ no-op nesta plataforma.
 
 ---
 
+## F5 - Inspecao ao vivo
+
+| Criterio de aceite (§14) | Estado |
+|---|---|
+| Um evento por peca, contagem por track | **cumprido** - 17 pecas / 17 eventos sobre video real |
+| NC acende a lampada e chega ao webhook | **cumprido** - 10 sinais (5 NC x 2 regras), 0 falhas |
+| Duas latencias por evento | **cumprido** - gravadas, com a decomposicao (permanencia x expiracao) |
+| FPS registrado | **cumprido** - 26,7 medio, 25,0 minimo sobre 1280x720 |
+| `latencia_decisao_ms` < 500 ms | **NAO cumprido: 3064 ms** - ver nota abaixo |
+| Fixtures de contagem (`simples_10`, `reentrada_5`, `duplas_6`) | **bloqueado** - dependem do rig |
+
+**Sobre a latencia.** Os 3064 ms sao de um video de BANCADA, onde os objetos ficam parados
+2-3 s em cena. A metrica vai do primeiro frame ate o sinal, entao ela inclui a permanencia.
+No rig a peca desliza e sai. Mas `t_esquece_ms` entra inteiro em toda peca e e escolha
+nossa - por isso a decomposicao e gravada. **Precisa ser medida no rig antes de virar numero
+de monografia.**
+
+---
+
+## F6 - Gestao
+
+| Criterio de aceite (§14) | Estado |
+|---|---|
+| Evento aparece no dashboard | **cumprido** - 5 sessoes, 60 pecas, 16 NC, taxa 26,67% |
+| CSV abre no Excel | **cumprido** - BOM UTF-8, separador `;`, decimal com virgula |
+| Historico com drill-down | **cumprido** |
+| Dashboard por turno (M2) | cortado pela ADR-001 |
+| Teste de usabilidade com 3 leigos | pendente - tarefa de calendario |
+
+---
+
+## F7 - Estabilizacao e banca
+
+| Item | Estado |
+|---|---|
+| `docs/roteiro_banca.md` (6 min + estendida, com plano B) | **escrito** |
+| `run_demo.ps1` com checagem de CUDA e VRAM | **feito** |
+| `reset_demo.ps1` | **feito** |
+| README com o que a plataforma faz | **feito** |
+| Ensaios cronometrados 2x | pendente - tarefa de calendario |
+| Video do fluxo gravado no rig | bloqueado pelo rig |
+
+---
+
+## F8 - Modo celular (ADR-007)
+
+| Item | Estado |
+|---|---|
+| Tela `/celular` com captura e deteccao a ~3 FPS | **feito** |
+| Aviso quando nao esta em HTTPS | **feito** |
+| `cloudflared` documentado no roteiro | **feito** |
+
+E BONUS: depende de internet na sala. Se cair, a inspecao no rig segue funcionando.
+
+---
+
 ## Dia 0 - CONCLUIDO em 05/09/2026
 
 Sem estes quatro itens nao ha venv definitiva, nem torch cu126, nem go/no-go, nem F2.

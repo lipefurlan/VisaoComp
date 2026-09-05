@@ -1,0 +1,289 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+
+import { usarProjeto, usarProjetos } from "@/features/imagens/api";
+
+interface Deteccao {
+  classe: string;
+  eh_defeito: boolean;
+  conf: number;
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+}
+
+interface Predicao {
+  modelo: string;
+  device: string;
+  largura: number;
+  altura: number;
+  tempo_ms: number;
+  deteccoes: Deteccao[];
+}
+
+// ~3 quadros por segundo: acima disso a GPU vira gargalo com varios celulares
+// ao mesmo tempo, e o olho nao distingue.
+const INTERVALO_MS = 330;
+const LADO_ENVIO = 640;
+
+/**
+ * Modo demonstracao no celular (ADR-007, fase 8).
+ *
+ * Nao e WebRTC nem stream: captura um quadro, envia como JPEG e desenha as
+ * caixas que voltam. A ~3 FPS isso basta para alguem apontar o celular para uma
+ * peca e ver o modelo funcionando - que e o objetivo na banca.
+ *
+ * `getUserMedia` so funciona em HTTPS ou localhost. Num celular pela rede local
+ * o navegador recusa a camera; e por isso que a banca precisa do tunel.
+ */
+export function Celular() {
+  const { data: projetos } = usarProjetos();
+  const projetoId = projetos?.[0]?.id;
+  const { data: projeto } = usarProjeto(projetoId);
+
+  const refVideo = useRef<HTMLVideoElement>(null);
+  const refCanvas = useRef<HTMLCanvasElement>(null);
+  const refFluxo = useRef<MediaStream | null>(null);
+  const refOcupado = useRef(false);
+
+  const [ligada, setLigada] = useState(false);
+  const [erro, setErro] = useState<string | null>(null);
+  const [predicao, setPredicao] = useState<Predicao | null>(null);
+
+  const seguro = window.isSecureContext;
+
+  const parar = useCallback(() => {
+    // `track.stop()` em TODAS as tracks: sem isso a luz da câmera fica acesa e
+    // o aparelho não libera o dispositivo para o próximo uso.
+    refFluxo.current?.getTracks().forEach((t) => t.stop());
+    refFluxo.current = null;
+    setLigada(false);
+    setPredicao(null);
+  }, []);
+
+  useEffect(() => parar, [parar]);
+
+  async function ligar() {
+    setErro(null);
+    if (!seguro) {
+      setErro(
+        "O navegador só libera a câmera em HTTPS. Abra esta página pelo endereço seguro " +
+          "do túnel, não pelo IP da rede local.",
+      );
+      return;
+    }
+    try {
+      const fluxo = await navigator.mediaDevices.getUserMedia({
+        // `environment` = câmera traseira: é com ela que se aponta para a peça.
+        video: { facingMode: { ideal: "environment" }, width: 1280, height: 720 },
+        audio: false,
+      });
+      refFluxo.current = fluxo;
+      if (refVideo.current) {
+        refVideo.current.srcObject = fluxo;
+        await refVideo.current.play();
+      }
+      setLigada(true);
+    } catch (e) {
+      setErro(
+        e instanceof Error && e.name === "NotAllowedError"
+          ? "Permissão de câmera negada. Autorize nas configurações do navegador."
+          : "Não consegui abrir a câmera deste aparelho.",
+      );
+    }
+  }
+
+  useEffect(() => {
+    if (!ligada || projetoId === undefined) return;
+
+    const temporizador = setInterval(async () => {
+      // Um envio por vez: sem esta trava, uma predição lenta faria a fila
+      // crescer sozinha e o atraso só aumentaria.
+      if (refOcupado.current) return;
+      const video = refVideo.current;
+      const canvas = refCanvas.current;
+      if (!video || !canvas || !video.videoWidth) return;
+
+      refOcupado.current = true;
+      try {
+        const escala = LADO_ENVIO / Math.max(video.videoWidth, video.videoHeight);
+        canvas.width = Math.round(video.videoWidth * escala);
+        canvas.height = Math.round(video.videoHeight * escala);
+        canvas.getContext("2d")?.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+        const blob = await new Promise<Blob | null>((ok) =>
+          canvas.toBlob(ok, "image/jpeg", 0.8),
+        );
+        if (!blob) return;
+
+        const corpo = new FormData();
+        corpo.append("arquivo", blob, "quadro.jpg");
+        const resposta = await fetch(`/api/projetos/${projetoId}/playground?conf=0.35`, {
+          method: "POST",
+          body: corpo,
+          headers: cabecalhoAuth(),
+        });
+        if (resposta.ok) setPredicao(await resposta.json());
+      } catch {
+        /* quadro perdido: o próximo vem em 330 ms */
+      } finally {
+        refOcupado.current = false;
+      }
+    }, INTERVALO_MS);
+
+    return () => clearInterval(temporizador);
+  }, [ligada, projetoId]);
+
+  const cor = (nome: string) =>
+    projeto?.classes.find((c) => c.nome === nome)?.cor ?? "#888888";
+  const temNC = predicao?.deteccoes.some((d) => d.eh_defeito) ?? false;
+
+  return (
+    <div className="min-h-dvh bg-canvas px-4 py-6">
+      <div className="mx-auto max-w-md">
+        <h1 className="text-lg font-semibold text-tinta">
+          Visão<span className="text-acento">Comp</span>
+          <span className="ml-2 text-sm font-normal text-tinta-fraca">no celular</span>
+        </h1>
+        <p className="mt-1 text-xs leading-snug text-tinta-fraca">
+          Aponte a câmera para uma peça. O modelo roda no computador da bancada; o celular
+          só manda a imagem.
+        </p>
+
+        {!seguro && (
+          <p
+            role="alert"
+            className="mt-4 rounded border border-alerta-borda bg-alerta-leve px-3 py-2 text-xs text-alerta"
+          >
+            Esta página não está num endereço seguro (HTTPS). O navegador não vai liberar a
+            câmera. Use o endereço do túnel.
+          </p>
+        )}
+
+        <div className="relative mt-4 overflow-hidden rounded border border-filete bg-superficie">
+          <video
+            ref={refVideo}
+            playsInline
+            muted
+            className="block w-full bg-canvas"
+            style={{ display: ligada ? "block" : "none" }}
+          />
+          {!ligada && (
+            <p className="px-4 py-12 text-center text-sm text-tinta-tenue">
+              Câmera desligada
+            </p>
+          )}
+          {ligada && predicao && (
+            <svg
+              viewBox={`0 0 ${predicao.largura} ${predicao.altura}`}
+              className="pointer-events-none absolute inset-0 h-full w-full"
+              aria-hidden
+            >
+              {predicao.deteccoes.map((d, n) => (
+                <g key={n}>
+                  <rect
+                    x={d.x1}
+                    y={d.y1}
+                    width={d.x2 - d.x1}
+                    height={d.y2 - d.y1}
+                    fill="none"
+                    stroke={cor(d.classe)}
+                    strokeWidth={predicao.largura / 160}
+                  />
+                  <text
+                    x={d.x1 + 4}
+                    y={Math.max(18, d.y1 - 6)}
+                    fill={cor(d.classe)}
+                    fontSize={predicao.largura / 26}
+                    fontFamily="monospace"
+                  >
+                    {d.classe} {(d.conf * 100).toFixed(0)}%
+                  </text>
+                </g>
+              ))}
+            </svg>
+          )}
+        </div>
+        <canvas ref={refCanvas} className="hidden" />
+
+        <div className="mt-4 flex gap-2">
+          {!ligada ? (
+            <button
+              onClick={ligar}
+              className="flex-1 rounded bg-acento px-4 py-3 text-sm font-medium text-canvas"
+            >
+              Ligar câmera
+            </button>
+          ) : (
+            <button
+              onClick={parar}
+              className="flex-1 rounded border border-filete-forte px-4 py-3 text-sm text-tinta-fraca"
+            >
+              Desligar
+            </button>
+          )}
+        </div>
+
+        {erro && (
+          <p
+            role="alert"
+            className="mt-3 rounded border border-alerta-borda bg-alerta-leve px-3 py-2 text-xs text-alerta"
+          >
+            {erro}
+          </p>
+        )}
+
+        {ligada && predicao && (
+          <div className="mt-4 rounded border border-filete bg-superficie p-3">
+            <div className="flex items-baseline justify-between">
+              <p className="text-2xl font-medium text-tinta">
+                {predicao.deteccoes.length}
+                <span className="ml-1.5 text-xs font-normal text-tinta-fraca">
+                  {predicao.deteccoes.length === 1 ? "detecção" : "detecções"}
+                </span>
+              </p>
+              <p className="font-mono text-xs text-tinta-tenue">
+                {predicao.tempo_ms} ms · {predicao.device === "cpu" ? "CPU" : "GPU"}
+              </p>
+            </div>
+
+            {temNC && (
+              <p className="mt-2 rounded border border-alerta-borda bg-alerta-leve px-2 py-1.5 text-xs font-medium text-alerta">
+                Peça não conforme detectada
+              </p>
+            )}
+
+            <ul className="mt-2 space-y-1">
+              {predicao.deteccoes.map((d, n) => (
+                <li key={n} className="flex items-center gap-2 text-xs">
+                  <span
+                    className="h-2.5 w-2.5 shrink-0 rounded"
+                    style={{ background: cor(d.classe) }}
+                    aria-hidden
+                  />
+                  <span className="flex-1 truncate text-tinta-fraca">{d.classe}</span>
+                  <span className="font-mono text-tinta">{(d.conf * 100).toFixed(0)}%</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        <p className="mt-6 text-[11px] leading-snug text-tinta-tenue">
+          Nada é gravado: os quadros são analisados e descartados. Esta tela é uma
+          demonstração — a inspeção da linha roda com câmera fixa e conta cada peça uma vez.
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function cabecalhoAuth(): Record<string, string> {
+  try {
+    const bruto = localStorage.getItem("visaocomp.auth");
+    const token = bruto ? JSON.parse(bruto)?.state?.token : null;
+    return token ? { Authorization: `Bearer ${token}` } : {};
+  } catch {
+    return {};
+  }
+}
