@@ -167,6 +167,42 @@ o painel faria).
 
 ---
 
+## ADR-007 - Fase 8: modo demonstracao no celular, via tunel HTTPS
+**Data:** 05/09/2026 · **Status:** aceita, a construir depois da F7 · **Plano:** §18, §22
+
+**Contexto.** O Felipe pediu uma tela onde os professores apontem o celular para uma peca
+e vejam a deteccao, na propria banca. O §22 lista "webcam do navegador como fonte de
+inferencia" como fora do MVP, mas por outro motivo: la o descarte era sobre usa-la como
+fonte de PRODUCAO, com WebRTC e streaming continuo. Para uma demonstracao de alguns
+segundos, enviar um frame por vez por HTTP a 2-5 FPS resolve, e reaproveita o endpoint do
+playground que ja existe.
+
+**A restricao que decide o desenho.** `getUserMedia` so funciona em `localhost` ou HTTPS.
+Um celular na mesma rede abrindo `http://192.168.x.x:8000` NAO recebe acesso a camera - e
+regra do navegador, nao configuracao. Isso elimina o caminho obvio (BIND_HOST=0.0.0.0 na
+LAN) e deixa tres opcoes:
+
+| Opcao | Veredito |
+|---|---|
+| mkcert + Caddy com TLS local | exige instalar um certificado no celular DE CADA professor; impraticavel numa banca |
+| Deploy da plataforma na nuvem | sem GPU no Railway; o modelo nao roda la |
+| **Cloudflare Tunnel** | **escolhida** - URL HTTPS publica num comando, inferencia continua na RTX 3060 local |
+
+**Decisao.** F8 = tela `/celular` (captura por `getUserMedia`, envio de frame JPEG a ~3 FPS
+para o endpoint de predicao, caixas desenhadas sobre o video) + `cloudflared` documentado
+no roteiro da banca.
+
+**F8 e BONUS, nunca o caminho principal.** Depende de internet na sala, e o §14 manda
+ensaiar com o Wi-Fi desligado exatamente porque a rede da faculdade e imprevisivel. Se a
+rede cair, a inspecao no rig continua funcionando e a demonstracao segue. O roteiro precisa
+deixar isso explicito para ninguem apostar a apresentacao numa URL temporaria.
+
+**Consequencia de seguranca.** Um tunel expoe a plataforma inteira na internet enquanto
+estiver aberto. Antes de abrir: licenca valida, senhas do seed trocadas, e o tunel fechado
+assim que a banca terminar. Registrar no `roteiro_banca.md` como passo obrigatorio.
+
+---
+
 ## Go/no-go CUDA (D+1)
 **Status:** pendente - depende do Dia 0 (Python do python.org + driver >= 560).
 
