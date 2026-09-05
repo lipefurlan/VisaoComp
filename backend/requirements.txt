@@ -1,0 +1,28 @@
+# Aplicacao, SEM torch (ver requirements-gpu.txt / requirements-ci.txt) - PLANO.md §5.3
+fastapi[standard]==0.115.14
+uvicorn[standard]==0.34.3
+sqlalchemy==2.0.41
+alembic==1.16.2
+pydantic==2.11.7
+pydantic-settings==2.9.1
+pyjwt[crypto]==2.10.1
+cryptography==45.0.4
+pwdlib[argon2,bcrypt]==0.2.1
+slowapi==0.1.9
+pillow==11.2.1
+numpy>=1.26,<2.3
+pandas==2.2.3
+pyyaml==6.0.2
+sse-starlette==2.3.6
+httpx==0.28.1
+psutil==7.0.0
+python-multipart==0.0.20
+
+# visao computacional (torch entra pelo requirements-gpu/ci)
+ultralytics==8.3.168
+opencv-python==4.11.0.86
+
+# dev / testes
+pytest==8.3.5
+pytest-cov==6.1.1
+ruff==0.11.13

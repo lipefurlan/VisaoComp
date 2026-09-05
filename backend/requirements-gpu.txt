@@ -1,0 +1,5 @@
+# Maquina de desenvolvimento/demo: RTX 3060 6 GB, driver >= 560 (Dia 0).
+# Instalar ANTES de requirements.txt. Fallback cu124 apenas se o driver nao puder subir (§13).
+--index-url https://download.pytorch.org/whl/cu126
+torch==2.7.1+cu126
+torchvision==0.22.1+cu126

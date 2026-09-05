@@ -1,0 +1,96 @@
+# Decisoes de arquitetura e escopo (ADRs)
+
+Registro curto de cada decisao que muda o rumo do projeto. Referencia sempre a secao
+correspondente do `PLANO.md`.
+
+---
+
+## ADR-001 - Escopo: apenas M-nucleo, desde a F0
+**Data:** 05/09/2026 · **Status:** aceita · **Plano:** §3.3, §14
+
+**Contexto.** A entrega da monografia esta prevista para o fim de outubro/2026 e a banca
+para novembro. O orcamento do §14 (65 dias-dev) supoe 1 dev humano a ~6 h/dia; o tempo de
+atencao disponivel do Felipe e de aproximadamente 3 semanas, porque a prioridade dele no
+periodo e outro projeto (Cerchia). O tempo irredutivelmente humano deste TCC (Dia 0, rig,
+campanha de captura, rotulagem, ensaios) soma ~5 dias e nao pode ser delegado.
+
+**Decisao.** Adotar a faixa "<= 10 semanas" da tabela do §14: **somente M-nucleo**
+(~40 dias-dev de escopo), desde a F0. Fica de fora, sem renegociacao:
+- editor react-konva (a rotulagem usa o Label Studio 1.20 ja instalado, fallback de mao unica);
+- captura de fotos pela webcam do navegador (fica o upload/import);
+- dashboard por turno (fica por linha);
+- playground de imagem;
+- relatorio de treino imprimivel (fica a tabela markdown exportada);
+- painel de cobertura (ficam os alertas no resumo).
+
+**Nao cortado** (§14, "nunca cortar"): campanha de captura, v2 com teste congelado,
+fixtures de contagem, as duas latencias, tabelas de treino para a monografia, lampada
+virtual + webhook, ticket de stream, licenca minima.
+
+**Consequencia.** Qualquer pedido de item S ou M-banca durante a execucao vira nova ADR.
+
+---
+
+## ADR-002 - Ordem de execucao: fatia vertical fina antes do polimento
+**Data:** 05/09/2026 · **Status:** aceita · **Plano:** §14
+
+**Contexto.** A F5 (inspecao ao vivo) vale 12 dos ~40 dias-dev do M-nucleo, e o item de
+maior incerteza tecnica (§19) e e o centro da demo da banca. Na ordem original F0->F7 ela
+so fica pronta na semana 12; um estouro ali deixaria a demo sem centro.
+
+**Decisao.** Construir primeiro uma **fatia vertical fina** ponta a ponta, usando o dataset
+legado ja existente e uma fonte de video do tipo `arquivo` (sem depender do rig):
+importar `Modelo_Tubos/data` -> treinar -> avaliar -> inspecionar sobre video ->
+evento com evidencia -> lampada virtual + webhook -> dashboard por linha.
+So depois vem rig, campanha, v2, fixtures e polimento, melhorando algo que ja funciona.
+
+**Consequencia.** Isso reordena as fases, nao muda a arquitetura do §5/§10/§11. Os criterios
+de aceite de cada fase do §14 continuam valendo; mudam de ordem, nao de conteudo.
+
+---
+
+## ADR-003 - Versoes pinadas para o TCC
+**Data:** 05/09/2026 · **Status:** aceita · **Plano:** §5.3
+
+`ultralytics==8.3.168` (validado com `my_model_tubos.pt`), `torch==2.7.1+cu126` /
+`torchvision==0.22.1+cu126`. Fallback `2.6.0+cu124` / `0.21.0+cu124` somente se o driver
+NVIDIA nao puder ser atualizado para >= 560 (go/no-go em D+1, registrado abaixo).
+Reprodutibilidade da monografia depende desses pinos: nao subir sem nova ADR.
+
+---
+
+## ADR-004 - Idioma dos identificadores
+**Data:** 05/09/2026 · **Status:** aceita · **Plano:** §21.10
+
+Dominio em pt-BR (`projetos`, `sessoes_captura`, `eventos`, `regras_saida`), infraestrutura
+em ingles (`repository`, `scheduler`, `worker`, `client`). UI e documentacao em pt-BR.
+
+---
+
+## Go/no-go CUDA (D+1)
+**Status:** pendente - depende do Dia 0 (Python do python.org + driver >= 560).
+
+Resultado do comando do §13 (`yolo detect train data=coco8.yaml model=yolo11n.pt epochs=1
+imgsz=640 device=0`):
+
+| Data | torch | CUDA | `is_available()` | Tempo da epoca | Decisao |
+|---|---|---|---|---|---|
+| _a preencher_ | | | | | |
+
+---
+
+## Pendencias abertas (§21)
+
+| # | Pergunta | Bloqueia | Status |
+|---|---|---|---|
+| 21.1 | Classes definitivas (tubos ou objeto novo) | F1 | aberta |
+| 21.2 | Existem tubos fisicos com e sem defeito? Quantos? | campanha de captura / v2 | **critica, aberta** |
+| 21.3 | Data exata da banca e da entrega | code freeze | parcial: entrega ~fim de out/2026, banca em nov/2026 |
+| 21.4 | Webcam USB para o rig? Orcamento para Arduino? | rig (F5) | aberta |
+| 21.5 | Cliente piloto para video real | validacao em ambiente real | aberta |
+| 21.6 | Segundo desenvolvedor | divisao de trabalho | nao (1 dev + Claude Code) |
+| 21.7 | Nome do produto | telas, README, monografia | aberta |
+| 21.8 | Expectativa de Guilherme/Laura sobre o "produto" | F6 | aberta |
+| 21.9 | Quem rotaciona a credencial do Supabase | Dia 0 | aberta |
+| 21.10 | Idioma do codigo | - | fechada (ADR-004) |
+| 21.11 | Testar o rig na sala da banca | F7 | aberta |

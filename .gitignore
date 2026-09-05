@@ -1,0 +1,40 @@
+# runtime / dados
+storage/
+*.db
+*.db-wal
+*.db-shm
+*.cache
+
+# segredos
+.env
+.keys/
+
+# python
+backend/.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+
+# pesos e modelos (exceto os runs oficiais versionados via LFS)
+*.pt
+*.onnx
+!docs/runs_oficiais/**/*.pt
+backend/weights/
+
+# node
+node_modules/
+frontend/dist/
+
+# artefatos gerados
+backend/openapi.json
+frontend/src/api/openapi.d.ts
+
+# SO / editor
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/

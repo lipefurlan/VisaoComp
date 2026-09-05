@@ -1,0 +1,12 @@
+# Runs oficiais da monografia: pesos grandes via Git LFS (§12)
+docs/runs_oficiais/**/*.pt filter=lfs diff=lfs merge=lfs -text
+
+# Normalizacao de fim de linha
+* text=auto eol=lf
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.avi binary
+*.mp4 binary
