@@ -125,6 +125,48 @@ Defeito" em outra cor na legenda, e nao ligaria uma coisa a outra.
 
 ---
 
+## ADR-006 - Editor de caixas, playground e guia de captura reinstaurados
+**Data:** 05/09/2026 · **Status:** aceita · **Plano:** §6.2, §6.3, §9 · **Revisa:** ADR-001
+
+**Contexto.** A ADR-001 cortou o editor react-konva e o playground para caber no prazo. Com
+a plataforma rodando, apareceram duas coisas que aquela decisao nao previa:
+
+1. As fases F2, F3 e F4 tinham API completa e NENHUMA tela. O motor existia e o painel nao,
+   entao na pratica so dava para usar a plataforma por script - foi assim que o primeiro
+   modelo foi treinado, o que ja devia ter servido de aviso.
+2. **A captura vai ser feita por outras pessoas**, nao pelo Felipe. Quem vai fotografar nao
+   sabe o que e uma "sessao de captura" nem por que a luz precisa mudar entre elas. Sem essa
+   orientacao dentro do produto, a campanha volta com 200 fotos da mesma cena - e o split
+   por sessao recusa, exatamente como recusa hoje.
+
+**Decisao.**
+
+1. **Telas de F2-F4**: Datasets (previa do split antes de gravar), Treinos (presets com
+   VRAM real, progresso, metricas por epoca, comando equivalente) e Modelos (promover,
+   ativar, avaliar, com o selo de contaminado em destaque).
+2. **Editor de caixas** (`features/rotular/`): desenhar por arraste, mover e redimensionar,
+   `1..9` para classe, `Delete`, `←/→` com auto-salvamento, `N` para "sem objetos",
+   `Ctrl+S`.
+3. **Playground**: testar uma imagem solta contra o modelo ativo, sem criar dataset.
+4. **Guia de captura dentro do produto**: quantas fotos, quantas sessoes, o que variar entre
+   elas, o que evitar - com o estado real do projeto ao lado de cada meta.
+
+**Por que a reversao se justifica.** O §3.2 lista "configurar sem codigo" como requisito do
+plano de negocios e a persona central (§1) e o administrador de uma PME sem especialista em
+IA. Mandar essa persona rotular numa segunda ferramenta enfraquece a tese que a monografia
+defende. O calculo da ADR-001 estava correto para 6 dias-dev de um humano; o custo real aqui
+foi de horas.
+
+O guia de captura tem uma justificativa mais forte ainda: ele nao e ajuda, e controle de
+qualidade do dado. O risco numero 2 do §19 e "modelo treinado so com fotos de uma cena"; o
+guia e o unico ponto do sistema onde da para agir sobre isso ANTES de a foto ser tirada.
+
+**O que a ADR-001 mantem cortado:** captura pela webcam do navegador, dashboard por turno,
+relatorio de treino imprimivel e painel de cobertura (o guia de captura cobre parte do que
+o painel faria).
+
+---
+
 ## Go/no-go CUDA (D+1)
 **Status:** pendente - depende do Dia 0 (Python do python.org + driver >= 560).
 

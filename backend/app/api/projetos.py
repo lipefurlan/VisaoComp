@@ -18,18 +18,21 @@ from app.core import tickets
 from app.core.rbac import exigir_perfis, usuario_atual
 from app.core.storage import dentro_das_raizes_de_import, preparar_projeto
 from app.db import obter_sessao
-from app.models.imagem import Imagem, StatusImagem
+from app.models.classe import Classe
+from app.models.imagem import Anotacao, Imagem, StatusImagem
 from app.models.projeto import Projeto
 from app.models.sessao import SessaoCaptura
 from app.models.usuario import Usuario
 from app.schemas.projetos import (
     ImagemSaida,
     ImportarEntrada,
+    MetaCaptura,
     PaginaImagens,
     ProjetoDetalhe,
     ProjetoEntrada,
     ProjetoSaida,
     RelatorioImportacao,
+    ResumoCaptura,
     SessaoSaida,
 )
 from app.services.consultas import contar_caixas
@@ -116,6 +119,118 @@ def detalhar(
             select(func.count(SessaoCaptura.id)).where(SessaoCaptura.projeto_id == projeto.id)
         )
         or 0,
+    )
+
+
+@roteador.get("/{projeto_id}/resumo", response_model=ResumoCaptura)
+def resumo(
+    projeto_id: int,
+    sessao: Session = Depends(obter_sessao),
+    usuario: Usuario = Depends(usuario_atual),
+) -> ResumoCaptura:
+    """Estado da coleta contra as metas do guia de captura (ADR-006).
+
+    Existe porque quem vai fotografar nao e quem conhece o plano. Sem ver o
+    numero real ao lado da meta, a campanha volta com 200 fotos da mesma cena -
+    e ai o split por sessao recusa, tarde demais para refazer.
+    """
+    projeto = _do_usuario(sessao, projeto_id, usuario)
+
+    sessoes = list(
+        sessao.scalars(select(SessaoCaptura).where(SessaoCaptura.projeto_id == projeto.id)).all()
+    )
+    por_sessao = dict(
+        sessao.execute(
+            select(SessaoCaptura.nome, func.count(Imagem.id))
+            .outerjoin(Imagem, Imagem.sessao_id == SessaoCaptura.id)
+            .where(SessaoCaptura.projeto_id == projeto.id)
+            .group_by(SessaoCaptura.id)
+        ).all()
+    )
+    total = sum(por_sessao.values())
+    cenas = len({s.chave_cena for s in sessoes}) if sessoes else 0
+
+    por_classe = dict(
+        sessao.execute(
+            select(Classe.nome, func.count(Anotacao.id))
+            .outerjoin(Anotacao, Anotacao.classe_id == Classe.id)
+            .where(Classe.projeto_id == projeto.id)
+            .group_by(Classe.id)
+        ).all()
+    )
+    sem_rotulo = (
+        sessao.scalar(
+            select(func.count(Imagem.id)).where(
+                Imagem.projeto_id == projeto.id, Imagem.status == StatusImagem.sem_rotulo
+            )
+        )
+        or 0
+    )
+
+    metas = [
+        MetaCaptura(
+            chave="imagens",
+            rotulo="Pelo menos 270 fotos",
+            porque=(
+                "Abaixo disso o modelo decora as fotos em vez de aprender a peca, e a "
+                "metrica sobe sem o desempenho subir junto."
+            ),
+            alvo=270,
+            atual=total,
+            atingida=total >= 270,
+        ),
+        MetaCaptura(
+            chave="cenas",
+            rotulo="Pelo menos 3 cenas diferentes",
+            porque=(
+                "Cena e a combinacao dia + camera + local. Duas cenas sao o minimo para "
+                "separar treino de validacao sem vazamento; a terceira permite congelar "
+                "uma so para o teste final."
+            ),
+            alvo=3,
+            atual=cenas,
+            atingida=cenas >= 3,
+        ),
+        MetaCaptura(
+            chave="sessoes",
+            rotulo="Pelo menos 4 sessoes de captura",
+            porque=(
+                "Cada sessao deve ter 40 a 60 fotos. Varias sessoes menores valem mais que "
+                "uma sessao grande: e a variacao ENTRE elas que ensina."
+            ),
+            alvo=4,
+            atual=len(sessoes),
+            atingida=len(sessoes) >= 4,
+        ),
+    ]
+
+    alertas: list[str] = []
+    if total and cenas < 2:
+        alertas.append(
+            "Todas as fotos sao da mesma cena. O split por sessao vai recusar, e so sobra o "
+            "aleatorio - que produz um numero que nao se pode citar na monografia."
+        )
+    total_caixas = sum(por_classe.values())
+    for nome, n in por_classe.items():
+        if n == 0:
+            alertas.append(f"A classe '{nome}' ainda nao tem nenhuma caixa.")
+        elif total_caixas and n / total_caixas < 0.15:
+            alertas.append(
+                f"A classe '{nome}' tem {n} de {total_caixas} caixas (menos de 15%). "
+                "Fotografe mais pecas nessa condicao."
+            )
+    if sem_rotulo:
+        alertas.append(f"{sem_rotulo} imagens ainda sem rotulo - elas nao entram no treino.")
+
+    return ResumoCaptura(
+        total_imagens=total,
+        total_sessoes=len(sessoes),
+        cenas_distintas=cenas,
+        imagens_por_sessao=por_sessao,
+        caixas_por_classe=por_classe,
+        sem_rotulo=sem_rotulo,
+        metas=metas,
+        alertas=alertas,
     )
 
 

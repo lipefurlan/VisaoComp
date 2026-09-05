@@ -13,6 +13,7 @@ from app.api import (
     auth,
     datasets,
     modelos,
+    playground,
     projetos,
     rotulagem,
     sistema,
@@ -49,6 +50,7 @@ app.include_router(datasets.roteador, prefix="/api")
 app.include_router(treinos.roteador, prefix="/api")
 app.include_router(rotulagem.roteador, prefix="/api")
 app.include_router(modelos.roteador, prefix="/api")
+app.include_router(playground.roteador, prefix="/api")
 app.include_router(arquivos.roteador, prefix="/api")
 
 # O build do React e servido pelo mesmo processo: mesma origem, sem CORS (§18).

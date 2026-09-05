@@ -2,10 +2,12 @@ import { createBrowserRouter } from "react-router-dom";
 
 import { EmBreve } from "@/components/EmBreve";
 import { Layout } from "@/components/Layout";
+import { Guia } from "@/features/imagens/Guia";
 import { Imagens } from "@/features/imagens/Imagens";
 import { Rotular } from "@/features/rotular/Rotular";
 import { Datasets } from "@/features/treino/Datasets";
 import { Modelos } from "@/features/treino/Modelos";
+import { Playground } from "@/features/treino/Playground";
 import { Treinos } from "@/features/treino/Treinos";
 import { Ambiente } from "@/features/sistema/Ambiente";
 
@@ -23,6 +25,8 @@ export const router = createBrowserRouter([
     children: [
       { index: true, element: <Ambiente /> },
       { path: "imagens", element: <Imagens /> },
+      { path: "guia", element: <Guia /> },
+      { path: "playground", element: <Playground /> },
       { path: "rotular", element: <Rotular /> },
       { path: "datasets", element: <Datasets /> },
       { path: "treinos", element: <Treinos /> },

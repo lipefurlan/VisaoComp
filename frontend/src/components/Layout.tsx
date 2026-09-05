@@ -1,9 +1,11 @@
 import {
   Activity,
+  BookOpen,
   BarChart3,
   Boxes,
   Camera,
   Cpu,
+  FlaskConical,
   History,
   Images,
   LogOut,
@@ -27,11 +29,13 @@ const SECOES: Secao[] = [
   { para: "/inspecao", rotulo: "Inspeção", Icone: Activity, fase: "F5" },
   { para: "/dashboard", rotulo: "Dashboard", Icone: BarChart3, fase: "F6" },
   { para: "/historico", rotulo: "Histórico", Icone: History, fase: "F6" },
+  { para: "/guia", rotulo: "Guia de captura", Icone: BookOpen },
   { para: "/imagens", rotulo: "Imagens", Icone: Images },
   { para: "/rotular", rotulo: "Rotular", Icone: SquareDashedMousePointer },
   { para: "/datasets", rotulo: "Datasets", Icone: Boxes },
   { para: "/treinos", rotulo: "Treinos", Icone: Cpu },
   { para: "/modelos", rotulo: "Modelos", Icone: Camera },
+  { para: "/playground", rotulo: "Playground", Icone: FlaskConical },
   { para: "/configuracoes", rotulo: "Configurações", Icone: Settings, fase: "F6" },
 ];
 

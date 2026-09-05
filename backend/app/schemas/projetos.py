@@ -105,3 +105,26 @@ class RelatorioImportacao(BaseModel):
     classes_criadas: list[str]
     txt_invalidos: list[str]
     ilegiveis: list[str]
+
+
+class MetaCaptura(BaseModel):
+    """Uma meta do guia com o estado real ao lado - texto solto ninguem le."""
+
+    chave: str
+    rotulo: str
+    porque: str
+    alvo: int
+    atual: int
+    atingida: bool
+
+
+class ResumoCaptura(BaseModel):
+    total_imagens: int
+    total_sessoes: int
+    # Cenas, nao sessoes: 4 blocos do mesmo minuto sao 1 cena (§6.2).
+    cenas_distintas: int
+    imagens_por_sessao: dict[str, int]
+    caixas_por_classe: dict[str, int]
+    sem_rotulo: int
+    metas: list[MetaCaptura]
+    alertas: list[str]

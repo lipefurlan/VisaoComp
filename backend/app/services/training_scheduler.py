@@ -167,11 +167,9 @@ class TrainingScheduler:
     def _liberar_gpu(self) -> None:
         """Descarrega o cache de modelos da API antes de entregar a GPU ao treino."""
         try:
-            from app.core import gpu
+            from app.api.playground import descarregar_cache
 
-            liberar = getattr(gpu, "descarregar_cache", None)
-            if liberar:
-                liberar()
+            descarregar_cache()
         except Exception:
             log.exception("descarregar cache de modelos")
         gc.collect()
