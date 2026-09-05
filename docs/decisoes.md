@@ -133,7 +133,27 @@ imgsz=640 device=0`):
 
 | Data | torch | CUDA | `is_available()` | Tempo da epoca | Decisao |
 |---|---|---|---|---|---|
-| _a preencher_ | | | | | |
+| 05/09/2026 | 2.7.1+cu126 | 12.6 | True (RTX 3060 Laptop, 6144 MiB) | **17 s** | **GO cu126** |
+
+Ambiente confirmado: Python 3.11.9 do python.org em `C:\Python311`, driver NVIDIA
+616.64, ultralytics 8.3.168, opencv 4.11.0, numpy 2.2.6.
+
+**Dois achados do go/no-go, ambos com efeito no plano:**
+
+1. **O comando do §13 falha no Windows sem `workers=0`.** Rodado como esta escrito
+   no plano, ele morre com `RuntimeError: DataLoader worker exited unexpectedly` -
+   spawn de DataLoader no Windows. Nao tem nada a ver com CUDA. O worker da
+   plataforma ja usa `workers=0` (§10), entao o caminho de treino do produto nunca
+   passou por isso; so o comando de verificacao manual passa. O README foi
+   corrigido para incluir a flag.
+
+2. **`expandable_segments:True` e no-op no Windows.** O torch avisa
+   `expandable_segments not supported on this platform`. O §10 e o §19 contavam com
+   essa variavel para reduzir fragmentacao de VRAM nos 6 GB compartilhados. Como
+   ela nao vale aqui, o orcamento e mais apertado do que o plano supunha, e o gate
+   por `mem_get_info()` antes de treinar/inspecionar deixa de ser defesa em
+   profundidade e passa a ser a unica defesa. Mantida no ambiente do subprocesso
+   (inofensiva, e vale se um dia rodar em Linux), mas nao se pode contar com ela.
 
 ---
 

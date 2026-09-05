@@ -8,8 +8,9 @@ from fastapi import FastAPI
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from app.api import arquivos, auth, projetos, sistema
+from app.api import arquivos, auth, datasets, projetos, sistema, treinos
 from app.config import RAIZ_REPO, desligar_sync_ultralytics, obter_config
+from app.services.training_scheduler import scheduler
 
 DIST_FRONT = RAIZ_REPO / "frontend" / "dist"
 
@@ -18,8 +19,11 @@ DIST_FRONT = RAIZ_REPO / "frontend" / "dist"
 async def ciclo_de_vida(_: FastAPI):
     obter_config()
     desligar_sync_ultralytics()
-    # F2: o TrainingScheduler (thread daemon) e iniciado aqui.
-    yield
+    scheduler.iniciar()
+    try:
+        yield
+    finally:
+        scheduler.encerrar()
 
 
 app = FastAPI(
@@ -32,6 +36,8 @@ app = FastAPI(
 app.include_router(auth.roteador, prefix="/api")
 app.include_router(sistema.roteador, prefix="/api")
 app.include_router(projetos.roteador, prefix="/api")
+app.include_router(datasets.roteador, prefix="/api")
+app.include_router(treinos.roteador, prefix="/api")
 app.include_router(arquivos.roteador, prefix="/api")
 
 # O build do React e servido pelo mesmo processo: mesma origem, sem CORS (§18).

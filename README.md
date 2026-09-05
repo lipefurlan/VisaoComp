@@ -61,7 +61,9 @@ pip install -r requirements.txt
 python -c "import torch; print(torch.__version__, torch.version.cuda, torch.cuda.is_available(), torch.cuda.get_device_name(0)); print('VRAM livre/total GB', [round(x/1e9,2) for x in torch.cuda.mem_get_info()])"
 # esperado: 2.7.1+cu126 12.6 True NVIDIA GeForce RTX 3060 Laptop GPU · livre ~5,2 de 6,4
 
-$t = Get-Date; yolo detect train data=coco8.yaml model=yolo11n.pt epochs=1 imgsz=640 device=0; (Get-Date) - $t
+$t = Get-Date; yolo detect train data=coco8.yaml model=yolo11n.pt epochs=1 imgsz=640 device=0 workers=0; (Get-Date) - $t
+# workers=0 e obrigatorio no Windows: sem ele o spawn de DataLoader mata o treino
+# com "DataLoader worker exited unexpectedly", o que nada tem a ver com CUDA.
 ```
 
 - Concluiu em < 3 min com `device=0` -> **GO cu126**. Registrar em `docs/decisoes.md`.
