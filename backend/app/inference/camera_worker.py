@@ -328,11 +328,13 @@ class CameraWorker(threading.Thread):
         t_decisao = time.perf_counter()
 
         recorte = self._recortar(frame, peca.bbox) if peca.nao_conforme else None
-        sinais = self.motor.avaliar(peca, t_decisao, linha_id=self.config.linha_id)
-        despachos = self.despachante.despachar(sinais, peca)
 
-        for despacho in despachos:
-            self.latencias.registrar(despacho.latencia_decisao_ms, despacho.latencia_frame_ms)
+        # Avalia as regras aqui - e computacao pura, microssegundos - mas NAO
+        # despacha. O webhook faz I/O de rede com timeout de 3 s, e despachar
+        # nesta thread trava a captura: medido, o FPS minimo caiu de 25,0 para
+        # 10,8 e pecas deixaram de ser contadas porque os frames se perderam.
+        # Quem despacha e a thread do EventWriter, que ja existe para I/O.
+        sinais = self.motor.avaliar(peca, t_decisao, linha_id=self.config.linha_id)
 
         self.saida.put(
             (
@@ -342,7 +344,7 @@ class CameraWorker(threading.Thread):
                     "peca": peca,
                     "t_decisao": t_decisao,
                     "crop": recorte,
-                    "despachos": despachos,
+                    "sinais": sinais,
                 },
             )
         )
@@ -422,15 +424,19 @@ class CameraWorker(threading.Thread):
     def _encerrar(self, grabber: Grabber) -> None:
         for peca in self.tracker.encerrar():
             peca.uuid = str(uuid.uuid4())  # type: ignore[attr-defined]
+            agora = time.perf_counter()
+            # As pecas que sobraram tambem passam pelas regras: uma NC vista no
+            # ultimo frame do video e NC do mesmo jeito. Antes esta lista ia
+            # vazia e o sinal dessas pecas nunca saia.
             self.saida.put(
                 (
                     "evento",
                     {
                         "uuid": peca.uuid,
                         "peca": peca,
-                        "t_decisao": time.perf_counter(),
+                        "t_decisao": agora,
                         "crop": None,
-                        "despachos": [],
+                        "sinais": self.motor.avaliar(peca, agora, linha_id=self.config.linha_id),
                     },
                 )
             )
