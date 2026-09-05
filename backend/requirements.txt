@@ -22,6 +22,10 @@ email-validator==2.2.0
 # visao computacional (torch entra pelo requirements-gpu/ci)
 ultralytics==8.3.168
 opencv-python==4.11.0.86
+# lapx fornece o modulo `lap` que o ByteTrack usa no matching. Sem ele o
+# Ultralytics tenta `pip install` em tempo de execucao - e a inspecao morreria
+# no ensaio com Wi-Fi desligado (§14). `lap` puro nao tem wheel para Windows.
+lapx>=0.5.11
 
 # dev / testes
 pytest==8.3.5

@@ -110,6 +110,13 @@ class PecaFechada:
     bbox: tuple[float, float, float, float]
     primeiro_ts: float
     t_captura_confirmacao: float | None
+    # Decomposicao da latencia de decisao, para a monografia poder explicar o
+    # numero em vez de so reporta-lo:
+    #   latencia_decisao = permanencia + espera_de_expiracao + despacho
+    # `permanencia` e da CENA (quanto tempo a peca ficou visivel), nao do
+    # sistema; `espera_expiracao` e o t_esquece_ms, que e escolha nossa.
+    permanencia_ms: float = 0.0
+    espera_expiracao_ms: float = 0.0
 
 
 class PieceTracker:
@@ -191,7 +198,7 @@ class PieceTracker:
             for tid, p in self._abertas.items()
             if (ts - p.ultimo_ts) * 1000 > self.config.t_esquece_ms
         ]
-        return [self._fechar(self._abertas.pop(tid)) for tid in vencidos]
+        return [self._fechar(self._abertas.pop(tid), ts) for tid in vencidos]
 
     def encerrar(self) -> list[PecaFechada]:
         """Fecha tudo que sobrou. Chamado ao terminar a sessão ou o vídeo."""
@@ -201,7 +208,7 @@ class PieceTracker:
 
     # ---- veredito -------------------------------------------------------
 
-    def _fechar(self, peca: Peca) -> PecaFechada:
+    def _fechar(self, peca: Peca, ts_fechamento: float | None = None) -> PecaFechada:
         self._lembrar_fechado(peca.track_id)
 
         if not peca.confirmada:
@@ -231,6 +238,10 @@ class PieceTracker:
             bbox=peca.bbox,
             primeiro_ts=peca.primeiro_ts,
             t_captura_confirmacao=peca.t_captura_confirmacao,
+            permanencia_ms=round(peca.duracao_ms, 1),
+            espera_expiracao_ms=round(ts_fechamento - peca.ultimo_ts, 4) * 1000
+            if ts_fechamento is not None
+            else 0.0,
         )
 
         self.total += 1

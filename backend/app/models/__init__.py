@@ -5,6 +5,18 @@ from app.models.classe import Classe
 from app.models.dataset import Dataset, DatasetImagem, ModoSplit, Particao
 from app.models.empresa import Empresa
 from app.models.imagem import Anotacao, Imagem, OrigemAnotacao, StatusImagem
+from app.models.inspecao import (
+    Camera,
+    Evento,
+    LogSaida,
+    ModoInspecao,
+    OrigemInspecao,
+    RegraSaida,
+    SessaoInspecao,
+    StatusInspecao,
+    TipoCamera,
+    TipoSaida,
+)
 from app.models.licenca import Licenca
 from app.models.linha import Linha
 from app.models.modelo import (
@@ -22,6 +34,16 @@ from app.models.treino import OrigemTreino, StatusTreino, Treino, TreinoEpoca
 from app.models.usuario import Perfil, Usuario
 
 __all__ = [
+    "TipoSaida",
+    "TipoCamera",
+    "StatusInspecao",
+    "SessaoInspecao",
+    "RegraSaida",
+    "OrigemInspecao",
+    "ModoInspecao",
+    "LogSaida",
+    "Evento",
+    "Camera",
     "Anotacao",
     "Avaliacao",
     "Base",
