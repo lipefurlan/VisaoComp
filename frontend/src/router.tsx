@@ -3,6 +3,8 @@ import { createBrowserRouter } from "react-router-dom";
 import { EmBreve } from "@/components/EmBreve";
 import { Layout } from "@/components/Layout";
 import { Guia } from "@/features/imagens/Guia";
+import { Dashboard } from "@/features/gestao/Dashboard";
+import { Historico } from "@/features/gestao/Historico";
 import { Inspecao } from "@/features/inspecao/Inspecao";
 import { Imagens } from "@/features/imagens/Imagens";
 import { Rotular } from "@/features/rotular/Rotular";
@@ -13,8 +15,6 @@ import { Treinos } from "@/features/treino/Treinos";
 import { Ambiente } from "@/features/sistema/Ambiente";
 
 const PENDENTES = [
-  ["dashboard", "Dashboard", "F6", "Não conformidades por linha, Pareto por classe e tempo de resposta."],
-  ["historico", "Histórico", "F6", "Sessões e eventos com evidência, e exportação em CSV."],
   ["configuracoes", "Configurações", "F6", "Linhas, câmeras, regras de saída, usuários e licença."],
 ] as const;
 
@@ -25,6 +25,8 @@ export const router = createBrowserRouter([
     children: [
       { index: true, element: <Ambiente /> },
       { path: "inspecao", element: <Inspecao /> },
+      { path: "dashboard", element: <Dashboard /> },
+      { path: "historico", element: <Historico /> },
       { path: "imagens", element: <Imagens /> },
       { path: "guia", element: <Guia /> },
       { path: "playground", element: <Playground /> },

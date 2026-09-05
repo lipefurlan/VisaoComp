@@ -27,8 +27,8 @@ interface Secao {
 
 const SECOES: Secao[] = [
   { para: "/inspecao", rotulo: "Inspeção", Icone: Activity },
-  { para: "/dashboard", rotulo: "Dashboard", Icone: BarChart3, fase: "F6" },
-  { para: "/historico", rotulo: "Histórico", Icone: History, fase: "F6" },
+  { para: "/dashboard", rotulo: "Dashboard", Icone: BarChart3 },
+  { para: "/historico", rotulo: "Histórico", Icone: History },
   { para: "/guia", rotulo: "Guia de captura", Icone: BookOpen },
   { para: "/imagens", rotulo: "Imagens", Icone: Images },
   { para: "/rotular", rotulo: "Rotular", Icone: SquareDashedMousePointer },
