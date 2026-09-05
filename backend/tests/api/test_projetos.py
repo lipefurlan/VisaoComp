@@ -67,6 +67,19 @@ def import_liberado(monkeypatch, tmp_path):
     return tmp_path
 
 
+@pytest.fixture
+def projeto_com_imagens(cliente, autenticado, import_liberado):
+    """Projeto com 4 imagens ja importadas, e o cabecalho de quem as importou."""
+    cabecalho = autenticado()
+    projeto = cliente.post("/api/projetos", json={"nome": "Tubos"}, headers=cabecalho).json()
+    cliente.post(
+        f"/api/projetos/{projeto['id']}/imagens/importar",
+        json={"caminho": _mini_export(import_liberado / "export", n_imagens=4)},
+        headers=cabecalho,
+    )
+    return projeto, cabecalho
+
+
 class TestCriacao:
     def test_admin_cria_projeto(self, cliente, autenticado):
         r = cliente.post("/api/projetos", json={"nome": "Tubos"}, headers=autenticado())
@@ -203,17 +216,6 @@ class TestImportacao:
 
 
 class TestGaleria:
-    @pytest.fixture
-    def projeto_com_imagens(self, cliente, autenticado, import_liberado):
-        cabecalho = autenticado()
-        projeto = cliente.post("/api/projetos", json={"nome": "Tubos"}, headers=cabecalho).json()
-        cliente.post(
-            f"/api/projetos/{projeto['id']}/imagens/importar",
-            json={"caminho": _mini_export(import_liberado / "export", n_imagens=4)},
-            headers=cabecalho,
-        )
-        return projeto, cabecalho
-
     def test_lista_com_ticket(self, cliente, projeto_com_imagens):
         projeto, cabecalho = projeto_com_imagens
 
@@ -267,5 +269,46 @@ class TestArquivos:
 
     def test_ticket_invalido_e_403(self, cliente):
         r = cliente.get("/api/arquivos/demo/tubos/thumbs/a.jpg?t=1799999999.forjado")
+
+        assert r.status_code == 403
+
+    def test_ticket_valido_serve_a_miniatura(self, cliente, projeto_com_imagens):
+        """Caminho feliz: e ele que prova que a galeria realmente carrega."""
+        projeto, cabecalho = projeto_com_imagens
+        pagina = cliente.get(f"/api/projetos/{projeto['id']}/imagens", headers=cabecalho).json()
+        imagem = pagina["itens"][0]
+
+        r = cliente.get(f"/api/arquivos/{imagem['thumb']}?t={pagina['ticket']}")
+
+        assert r.status_code == 200
+        assert r.headers["content-type"] == "image/jpeg"
+        assert r.headers["cache-control"] == "private, max-age=900"
+
+    def test_ticket_de_outro_projeto_nao_serve(self, cliente, autenticado, projeto_com_imagens):
+        """O escopo do ticket e o projeto: o do projeto B nao abre arquivo do A."""
+        projeto, cabecalho = projeto_com_imagens
+        pagina = cliente.get(f"/api/projetos/{projeto['id']}/imagens", headers=cabecalho).json()
+        outro = cliente.post("/api/projetos", json={"nome": "Outro"}, headers=cabecalho).json()
+        ticket_do_outro = cliente.get(
+            f"/api/projetos/{outro['id']}/imagens", headers=cabecalho
+        ).json()["ticket"]
+
+        r = cliente.get(f"/api/arquivos/{pagina['itens'][0]['thumb']}?t={ticket_do_outro}")
+
+        assert r.status_code == 403
+
+    def test_path_traversal_e_recusado(self, cliente, projeto_com_imagens):
+        """`../` percent-encoded: sobrevive a normalizacao da URL e chega na rota.
+
+        Escrito com `../` puro o teste nao testaria nada - o cliente HTTP resolve
+        os segmentos antes de enviar, a requisicao cai no catch-all da SPA e
+        volta 200 com o index.html.
+        """
+        projeto, cabecalho = projeto_com_imagens
+        ticket = cliente.get(f"/api/projetos/{projeto['id']}/imagens", headers=cabecalho).json()[
+            "ticket"
+        ]
+
+        r = cliente.get(f"/api/arquivos/tubos/%2e%2e/%2e%2e/%2e%2e/etc/passwd?t={ticket}")
 
         assert r.status_code == 403

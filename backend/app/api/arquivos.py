@@ -6,45 +6,52 @@ cabecalho, e um token de 8 h na URL acabaria no historico e nos logs.
 
 from __future__ import annotations
 
-from fastapi import APIRouter, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from fastapi.responses import FileResponse
+from sqlalchemy import select
+from sqlalchemy.orm import Session
 
 from app.core import tickets
 from app.core.storage import absoluto, raiz
+from app.db import obter_sessao
+from app.models.empresa import Empresa
+from app.models.projeto import Projeto
 
 roteador = APIRouter(prefix="/arquivos", tags=["arquivos"])
 
+RECUSADO = HTTPException(status.HTTP_403_FORBIDDEN, "Ticket invalido ou expirado")
+
 
 @roteador.get("/{caminho:path}")
-def servir(caminho: str, t: str = Query(description="Ticket do escopo do projeto")) -> FileResponse:
+def servir(
+    caminho: str,
+    t: str = Query(description="Ticket do escopo do projeto"),
+    sessao: Session = Depends(obter_sessao),
+) -> FileResponse:
     alvo = absoluto(caminho).resolve()
 
     # Path traversal: `..` no caminho nao pode sair do storage.
     try:
         alvo.relative_to(raiz().resolve())
     except ValueError as exc:
-        raise HTTPException(status.HTTP_403_FORBIDDEN, "Caminho invalido") from exc
+        raise RECUSADO from exc
 
-    # O escopo do ticket e o projeto, e o caminho no storage e
-    # `<empresa>/<projeto>/...` - entao o proprio caminho diz a quem pertence.
+    # O caminho no storage e `<empresa>/<projeto>/...`, entao ele proprio diz a
+    # quem o arquivo pertence - e o ticket precisa ser daquele projeto.
     partes = caminho.split("/")
     if len(partes) < 3:
-        raise HTTPException(status.HTTP_403_FORBIDDEN, "Caminho invalido")
+        raise RECUSADO
 
-    from app.db import SessionLocal
-    from app.models.empresa import Empresa
-    from app.models.projeto import Projeto
+    projeto_id = sessao.scalar(
+        select(Projeto.id)
+        .join(Empresa, Empresa.id == Projeto.empresa_id)
+        .where(Empresa.slug == partes[0], Projeto.slug == partes[1])
+    )
+    if projeto_id is None or not tickets.verificar(t, f"projeto:{projeto_id}"):
+        raise RECUSADO
 
-    with SessionLocal() as sessao:
-        projeto = sessao.execute(
-            Projeto.__table__.select()
-            .join(Empresa.__table__, Empresa.id == Projeto.empresa_id)
-            .where(Empresa.slug == partes[0], Projeto.slug == partes[1])
-        ).first()
-
-    if projeto is None or not tickets.verificar(t, f"projeto:{projeto.id}"):
-        raise HTTPException(status.HTTP_403_FORBIDDEN, "Ticket invalido ou expirado")
     if not alvo.is_file():
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Arquivo nao encontrado")
 
+    # Privado: o ticket expira, mas o arquivo nao pode ficar em cache compartilhado.
     return FileResponse(alvo, headers={"Cache-Control": "private, max-age=900"})
