@@ -11,7 +11,84 @@ Numeros conferidos contra o codigo, nao contra a memoria:
 from __future__ import annotations
 
 import json
+import re
 import sys
+
+# --------------------------------------------------------------- perfil do objeto
+#
+# O guia nao cita "tubo" em lugar nenhum - ele fala em "peca", que serve para
+# qualquer objeto. O que MUDA com o objeto e o tipo de tarefa:
+#
+#   deteccao de defeito  -> as classes sao "boa" e "com defeito"
+#   classificacao        -> as classes sao variedades (sabor, modelo, cor)
+#
+# A plataforma trata os dois do mesmo jeito: classes sao do projeto, e cada uma
+# pode ser marcada como nao conforme. A diferenca e so de vocabulario - e e por
+# isso que o guia usa marcadores em vez de texto fixo.
+#
+# Trocar o perfil aqui e rodar de novo regenera o PDF inteiro.
+
+PERFIL_DEFEITO = {
+    "tarefa": "dizer se a peça está boa ou com defeito",
+    "condicao": "condição",
+    "condicoes": "condições",
+    "cond_a": "peças boas",
+    "cond_b": "peças com defeito",
+    "o_que_variar": "o tipo e o tamanho do defeito, não repita o mesmo amassado",
+    "erro_so_uma": "Só peças boas, ou só com defeito",
+    "combinar_titulo": "combinem o que é defeito ANTES da primeira foto",
+    "combinar_texto": (
+        "Peçam ao Felipe a lista dos defeitos que contam, com uma foto de exemplo de cada "
+        "um. Uma peça só é “boa” quando não tem nenhum defeito dessa lista; sujeira e "
+        "marcas fora da lista contam como peça boa."
+    ),
+    "duvida_limite": "uma peça com um risquinho que talvez seja defeito, talvez não",
+    "ficha_a": "Quantas eram boas",
+    "ficha_b": "Quantas tinham defeito",
+    "leva_para_banca": "pelo menos 6 boas e 6 com defeito, embaladas separadas",
+}
+
+PERFIL_VARIEDADE = {
+    "tarefa": "dizer de que tipo é cada peça",
+    "condicao": "classe",
+    "condicoes": "classes",
+    "cond_a": "peças da classe A",
+    "cond_b": "peças das outras classes",
+    "o_que_variar": "a posição e o ângulo, não repita a mesma pose",
+    "erro_so_uma": "Só peças de uma classe",
+    "combinar_titulo": "combinem como reconhecer cada classe ANTES da primeira foto",
+    "combinar_texto": (
+        "Peçam ao Felipe a lista das classes, com uma foto de exemplo de cada uma. Se uma "
+        "peça não se encaixa em nenhuma, não invente: fotografe e anote o número dela na "
+        "ficha para ele decidir."
+    ),
+    "duvida_limite": "uma peça que parece de duas classes ao mesmo tempo",
+    "ficha_a": "Quantas de cada classe",
+    "ficha_b": "Classe que ficou com menos",
+    "leva_para_banca": "pelo menos 6 de cada classe, embaladas separadas",
+}
+
+# Trocar aqui. O `--variedade` na linha de comando tambem troca.
+PERFIL = PERFIL_DEFEITO
+
+# Embalagem metalizada (sache, gel, blister) reflete a luz da luminaria e o
+# brilho estoura justamente sobre a impressao. Vale para qualquer produto
+# embalado, entao o bloco existe sempre.
+OBJETO_BRILHANTE = True
+
+
+def aplicar_perfil(no, perfil: dict[str, str]):
+    """Troca os marcadores {chave} pelo texto do perfil, recursivamente."""
+    if isinstance(no, str):
+        for chave, valor in perfil.items():
+            no = no.replace("{" + chave + "}", valor)
+        return no
+    if isinstance(no, list):
+        return [aplicar_perfil(i, perfil) for i in no]
+    if isinstance(no, dict):
+        return {k: aplicar_perfil(v, perfil) for k, v in no.items()}
+    return no
+
 
 # ----------------------------------------------------------------- capitulo 1
 
@@ -22,10 +99,10 @@ COMBINADO = {
         {
             "tipo": "paragrafo",
             "titulo": "O que é este sistema",
-            "texto": "É um site que olha uma peça pela câmera e diz se ela está boa ou "
-            "com defeito, contando cada peça uma vez só. Ele aprende olhando fotos que "
-            "alguém já marcou: nesta foto tem uma peça boa aqui, nesta tem uma peça com "
-            "defeito ali. Depois de ver fotos suficientes, ele passa a acertar sozinho.",
+            "texto": "É um site que olha uma peça pela câmera e consegue {tarefa}, "
+            "contando cada peça uma vez só. Ele aprende olhando fotos que alguém já "
+            "marcou: nesta foto tem uma peça deste tipo aqui, nesta tem uma daquele "
+            "outro ali. Depois de ver fotos suficientes, ele passa a acertar sozinho.",
         },
         {
             "tipo": "aviso",
@@ -190,12 +267,27 @@ RIG = {
                 "desce direto. Sem esse trecho só sobra segurar a peça com a mão, e mão no "
                 "quadro estraga a foto.",
                 "Prenda a luminária numa das laterais, apontada para a bancada de lado, "
-                "não de cima. Luz de cima faz a peça brilhar e apagar o defeito.",
+                "não de cima. Luz de cima faz a peça brilhar e apagar justamente o que "
+                "diferencia uma peça da outra.",
                 "Marque a caneta onde ficam o pé da haste e a base da luminária — na "
                 "LATERAL da tábua, na espessura, ou por baixo. Nunca escreva em cima do "
                 "papel cinza: risco de caneta no fundo aparece em toda foto, e o sistema "
                 "aprende o risco junto com a peça.",
             ],
+        },
+        {
+            "tipo": "aviso",
+            "titulo": "se a peça for embalagem brilhante, leia isto",
+            "texto": "Sachê, embalagem metalizada, plástico laminado e blister refletem a "
+            "luz da luminária, e o brilho estoura um borrão branco bem em cima da "
+            "impressão — que costuma ser justamente o que distingue uma peça da outra. "
+            "Três correções, nesta ordem: (1) ponha uma folha de papel-manteiga ou papel "
+            "vegetal na frente da luminária, presa com fita, para espalhar a luz; (2) baixe "
+            "a luminária e deixe a luz entrar quase rasante, de lado, e não de frente; "
+            "(3) se ainda estourar, afaste a luminária e acenda a luz do teto para "
+            "compensar. Confira na tela do programa Câmera, não no olho: gire a peça devagar "
+            "e veja se em algum ângulo aparece uma mancha branca sem detalhe. Se aparecer "
+            "em muitos ângulos, o rig não está pronto.",
         },
         {
             "tipo": "checklist",
@@ -206,9 +298,12 @@ RIG = {
                 "Mais rápido que isso ela pode passar sem o sistema ver nenhuma vez.",
                 "A peça ocupa entre um terço e metade da largura da imagem.",
                 "A sombra da peça não é mais escura que a própria peça.",
+                "Girando a peça devagar, não aparece mancha branca sem detalhe (brilho "
+                "estourado) em nenhum ângulo.",
                 "Não aparece nada além da bancada no quadro: nem mão, nem mesa, nem parede.",
                 "Balançando de leve a mesa, a imagem não sai do lugar.",
-                "Com a luminária acesa e a luz do teto apagada, ainda dá para ver o defeito.",
+                "Com a luminária acesa e a luz do teto apagada, ainda dá para reconhecer "
+                "a peça pela tela.",
             ],
         },
         {
@@ -218,9 +313,9 @@ RIG = {
             "linhas": [
                 ["Fundo com estampa, textura ou madeira à mostra", "O fundo tem mais detalhe que a peça", "O sistema aprende o fundo. Em outro fundo, erra tudo"],
                 ["Câmera solta, que se mexe entre as fotos", "Enquadramento diferente a cada foto", "Vira ruído; parte das fotos não ajuda"],
-                ["Luz vindo de cima", "Brilho branco em cima da peça", "Some justamente com o amassado que interessa"],
+                ["Luz vindo de cima", "Brilho branco em cima da peça", "Some justamente com o que interessa reconhecer"],
                 ["Peça grande demais no quadro", "A peça encosta nas bordas", "O sistema nunca vê a peça inteira"],
-                ["Peça pequena demais", "A peça é um pontinho no meio", "O defeito fica com poucos pixels e some"],
+                ["Peça pequena demais", "A peça é um pontinho no meio", "O detalhe que distingue fica com poucos pixels e some"],
                 ["Calha que devolve a peça", "A peça volta para trás no vídeo", "O sistema conta a mesma peça duas vezes"],
             ],
         },
@@ -245,7 +340,7 @@ RIG = {
                 "nunca solte a webcam da haste, senão o enquadramento muda entre rig-A e rig-B",
                 "Luminária e a calha de papelão",
                 "Extensão de tomada",
-                "As peças: pelo menos 6 boas e 6 com defeito, embaladas separadas",
+                "As peças: {leva_para_banca}",
                 "Este guia impresso",
             ],
         },
@@ -317,8 +412,8 @@ CAMPANHA = {
             "titulo": "A mistura dentro de cada sessão de 50 fotos",
             "colunas": ["O quê", "Quantas", "Por quê"],
             "linhas": [
-                ["Peças boas", "~25", "Metade e metade. Se uma condição tiver menos de 15% das marcações, o site avisa que a base está torta"],
-                ["Peças com defeito", "~25", "Varie o tipo e o tamanho do defeito, não repita o mesmo amassado"],
+                ["{cond_a}", "~25", "Divida por igual entre as {condicoes}. Se uma ficar com menos de 15% das marcações, o site avisa que a base está torta"],
+                ["{cond_b}", "~25", "Varie {o_que_variar}"],
                 ["Fotos com 2 peças juntas", "~10 das 50", "Ensina o sistema a não se confundir quando duas peças se encostam"],
                 ["Fotos com peça meio encoberta", "~5 das 50", "Na esteira real as peças se sobrepõem"],
                 ["Ângulos por peça", "3 a 4", "Gire a peça; não faça rajada do mesmo lado"],
@@ -344,7 +439,7 @@ CAMPANHA = {
                 ["Recortar, girar, filtrar ou salvar de novo", "O site usa o horário que a câmera gravou DENTRO da foto; editar apaga esse horário e as sessões não se separam"],
                 ["Renomear os arquivos", "O nome é o plano B do horário. Sem ele e sem o horário interno, a foto cai num bloco sem data"],
                 ["Misturar peças de outro produto", "A base fica ambígua e a nota cai sem ninguém entender por quê"],
-                ["Só peças boas, ou só com defeito", "O sistema decora a resposta em vez de olhar a peça"],
+                ["{erro_so_uma}", "O sistema decora a resposta em vez de olhar a peça"],
             ],
         },
         {
@@ -353,17 +448,15 @@ CAMPANHA = {
             "texto": "Marque cada peça com um número, usando fita e caneta. Use pelo menos "
             "12 peças diferentes por sessão. E separe 5 peças que só aparecem na celular-D "
             "— elas não podem entrar em nenhuma outra sessão. Se a mesma peça, com o mesmo "
-            "amassado, aparece no estudo e na prova, o sistema reconhece a PEÇA e não o "
-            "defeito, e a nota sobe sem ele ter aprendido nada.",
+            "marca, aparece no estudo e na prova, o sistema reconhece a PEÇA e não o "
+            "que ela tem, e a nota sobe sem ele ter aprendido nada.",
         },
         {
             "tipo": "aviso",
-            "titulo": "combinem o que é defeito ANTES da primeira foto",
-            "texto": "Peçam ao Felipe a lista dos defeitos que contam, com uma foto de "
-            "exemplo de cada um. Uma peça só é “boa” quando não tem nenhum defeito dessa "
-            "lista; sujeira e marcas fora da lista contam como peça boa. Na dúvida, "
-            "fotografe assim mesmo e anote o número da peça na ficha. Se cada um "
-            "classificar de um jeito, o sistema recebe respostas que se contradizem.",
+            "titulo": "{combinar_titulo}",
+            "texto": "{combinar_texto} Na dúvida, fotografe assim mesmo e anote o número "
+            "da peça na ficha. Se cada um classificar de um jeito, o sistema recebe "
+            "respostas que se contradizem.",
         },
         {
             "tipo": "passos",
@@ -432,7 +525,7 @@ ROTULAR = {
             "tipo": "aviso",
             "titulo": "passo 0 — antes de abrir o site",
             "texto": "Os três sentam juntos, pegam cinco peças duvidosas e decidem, uma por "
-            "uma, o que é defeito e o que não é. Escrevam a decisão no papel de decisões "
+            "uma, em que classe ela entra. Escrevam a decisão no papel de decisões "
             "que está no fim deste guia e deixem ao lado do computador. Ninguém marca nada "
             "antes disso: o que estraga a base não é escolher errado, é cada um escolher "
             "diferente.",
@@ -493,8 +586,8 @@ ROTULAR = {
         {
             "tipo": "aviso",
             "titulo": "a regra de ouro quando a peça está no limite",
-            "texto": "Vai acontecer: uma peça com um risquinho que talvez seja defeito, "
-            "talvez não. O que estraga a base não é escolher errado — é escolher DIFERENTE "
+            "texto": "Vai acontecer: {duvida_limite}. "
+            "O que estraga a base não é escolher errado — é escolher DIFERENTE "
             "a cada vez. Todo mundo segue o mesmo papel de decisões. Se aparecer um caso "
             "novo que o papel não cobre, anotem a decisão nova ANTES de continuar. E não "
             "use a tecla N para dizer “essa aqui não dá”: N quer dizer “aqui não tem peça "
@@ -579,7 +672,7 @@ FIXTURES = {
                 "Solte uma peça pela calha. Espere ela sair completamente do quadro.",
                 "Conte até 2 e solte a próxima. Nunca duas ao mesmo tempo neste vídeo.",
                 "Marque um risco na ficha a cada peça que passa, e um B ou D ao lado "
-                "dizendo se era boa ou com defeito.",
+                "dizendo de que classe ela era.",
                 "Depois da décima, espere 2 segundos com a cena vazia e pare a gravação.",
             ],
         },
@@ -660,7 +753,8 @@ ENSAIO = {
             "titulo": "o ensaio é com o rig montado",
             "texto": "Nada de ensaiar só a fala. Rig montado, câmera ligada, tela de "
             "Inspeção aberta, e pelo menos 10 peças de verdade passando pela calha, sendo 3 "
-            "com defeito. O passo que trava numa apresentação com equipamento é quase "
+            "da classe que aciona o sinal. O passo que trava numa apresentação com "
+            "equipamento é quase "
             "sempre o equipamento — e ele só trava se estiver ligado.",
         },
         {
@@ -776,7 +870,8 @@ LATENCIA = {
                 "Monte o rig e abra a tela de Inspeção no site.",
                 "Comece uma sessão de inspeção com a câmera do rig.",
                 "Passe 20 peças pela calha, uma de cada vez, em velocidade normal — do "
-                "jeito que elas desceriam numa esteira. Pelo menos 6 delas com defeito.",
+                "jeito que elas desceriam numa esteira. Pelo menos 6 delas da classe que "
+                "aciona o sinal.",
                 "Não segure a peça, não freie, não empurre. Solte e deixe descer.",
                 "Ao terminar, encerre a sessão e abra o Histórico.",
                 "Copie da tela para a tabela abaixo: peças contadas, não conformes, tempo "
@@ -787,7 +882,7 @@ LATENCIA = {
         {
             "tipo": "tabela",
             "titulo": "Preencha à mão",
-            "colunas": ["Rodada", "Peças soltas", "Peças contadas", "Com defeito", "Tempo de resposta (p95)", "FPS"],
+            "colunas": ["Rodada", "Peças soltas", "Peças contadas", "Que acionaram", "Tempo de resposta (p95)", "FPS"],
             "linhas": [
                 ["1", "20", "", "", "", ""],
                 ["2", "20", "", "", "", ""],
@@ -872,8 +967,8 @@ def _ficha_sessao(nome: str, camera: str, luz: str) -> str:
             "Local",
             "Quantas fotos saíram",
             "Quantas peças diferentes passaram",
-            "Quantas eram boas",
-            "Quantas tinham defeito",
+            "{ficha_a}",
+            "{ficha_b}",
         )
     )
     return f"""<div class="ficha">
@@ -1015,5 +1110,21 @@ DADOS = {
 
 
 if __name__ == "__main__":
-    json.dump(DADOS, open(sys.argv[1], "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-    print(f"capitulos: {len(CAPITULOS)} | blocos: {sum(len(c['blocos']) for c in CAPITULOS)}")
+    perfil = PERFIL_VARIEDADE if "--variedade" in sys.argv else PERFIL_DEFEITO
+    dados = aplicar_perfil(DADOS, perfil)
+    json.dump(dados, open(sys.argv[1], "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    # O risco real e marcador com ERRO DE DIGITACAO: `{condicos}` no lugar de
+    # `{condicoes}` nao bate com chave nenhuma, ninguem substitui, e ele sai
+    # impresso no PDF entregue a equipe. Entao a checagem procura o FORMATO de
+    # marcador, nao as chaves conhecidas.
+    #
+    # (A primeira versao disto procurava "{" e acusava tudo, porque o proprio
+    # `json.dumps` de um dicionario comeca com "{". A segunda so procurava as
+    # chaves do perfil - e essas, por construcao, sempre sao substituidas.)
+    orfaos = sorted(set(re.findall(r"\{[a-z_]{3,}\}", json.dumps(dados, ensure_ascii=False))))
+    if orfaos:
+        raise SystemExit(f"marcador sem correspondencia no perfil: {orfaos}")
+    print(
+        f"perfil: {'variedade' if perfil is PERFIL_VARIEDADE else 'defeito'} | "
+        f"capitulos: {len(CAPITULOS)} | blocos: {sum(len(c['blocos']) for c in CAPITULOS)}"
+    )
