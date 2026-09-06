@@ -157,3 +157,44 @@ O celular do professor substituiu o LED do Arduino: a tela mostra o nome da
 classe em cada caixa e acende o aviso vermelho quando detecta uma peça não
 conforme. O sinaleiro fica na mão de quem está avaliando, o que é melhor
 demonstração que uma lâmpada em cima da mesa.
+
+---
+
+## Apêndice — a vitrine é gerada, não escrita à mão
+
+```powershell
+python scripts\publicar_site.py
+git add site && git commit -m "resultados atualizados" && git push
+```
+
+A Netlify publica sozinha a cada push. O script lê o banco local **somente para
+leitura** e grava duas páginas em `site/`:
+
+| Página | O que tem |
+|---|---|
+| `/` | o que o sistema faz, os projetos com suas classes, e onde ele roda |
+| `/resultados` | peças, não conformidade, Pareto, tempo de resposta, treinos e limitações declaradas |
+| `/resultados/dados.json` | os mesmos números em JSON, para quem quiser conferir a conta |
+
+Por padrão as sessões de demonstração ficam de fora. Para incluí-las:
+`python scripts\publicar_site.py --incluir-demo`.
+
+**É uma fotografia, com data e hora carimbadas no rodapé — não um painel ao
+vivo.** Republique quando os números mudarem.
+
+### Por que não é um painel ao vivo
+
+Painel ao vivo exigiria o banco na nuvem. Isso quebra duas coisas de uma vez: a
+inspeção grava cada peça direto no banco, então uma queda de internet no meio de
+uma sessão perderia eventos — e o roteiro da banca manda ensaiar com o **Wi-Fi
+desligado**. Além disso as imagens ficam no disco local de qualquer jeito, então
+o painel mostraria número sem a evidência que o gerou.
+
+Os números vão para a nuvem. O sistema não.
+
+### Sobre registros de DNS
+
+Você não precisa criar CNAME nem TXT. Esse trabalho existe quando o DNS mora num
+lugar e o site em outro — que é o caso do Railway, e provavelmente o que você
+lembra de ter feito. Aqui o `felipefurlan.com.br` já usa Netlify DNS, então
+adicionar o alias no painel faz a Netlify criar o registro sozinha.

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VisãoComp — inspeção por visão computacional</title><style>
+:root{--canvas:#faf9f7;--superficie:#fff;--tinta:#14120f;--tinta-fraca:#5c5852;
+--tinta-tenue:#8d8882;--filete:#e9e6e1;--filete-forte:#d3cfc8;--acento:#2874aa;
+--acento-leve:#eef4f8;--acento-borda:#c3d8e7;--alerta:#a3261f;--alerta-leve:#fbebe9;
+--alerta-borda:#f0cdc9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--canvas);color:var(--tinta);
+font-family:"Segoe UI",-apple-system,system-ui,sans-serif;font-size:15px;line-height:1.55}
+.env{max-width:56rem;margin:0 auto;padding:3rem 1.5rem 5rem}
+header{border-bottom:1px solid var(--filete);padding-bottom:1.5rem;margin-bottom:2.5rem}
+.marca{font-size:1.15rem;font-weight:600;letter-spacing:-.01em}
+.marca span{color:var(--acento)}
+h1{font-size:2.1rem;line-height:1.15;letter-spacing:-.02em;margin:2rem 0 .6rem;font-weight:600}
+h2{font-size:1.2rem;margin:2.5rem 0 .8rem;font-weight:600}
+h3{font-size:.78rem;text-transform:uppercase;letter-spacing:.07em;color:var(--tinta-tenue);
+margin:0 0 .7rem;font-weight:600}
+p{margin:0 0 .9rem;max-width:44rem}
+.sub{color:var(--tinta-fraca);font-size:1.05rem;max-width:40rem}
+a{color:var(--acento)}
+.cartao{background:var(--superficie);border:1px solid var(--filete);border-radius:4px;
+padding:1.25rem;margin-bottom:1rem}
+.grade{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr))}
+.kpi{font-family:ui-monospace,Consolas,monospace;font-size:1.75rem;margin:.2rem 0 0}
+.kpi.alerta{color:var(--alerta)}
+.rot{font-size:.78rem;color:var(--tinta-tenue)}
+table{width:100%;border-collapse:collapse;font-size:.86rem;margin:.5rem 0 0}
+th{text-align:left;font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;
+color:var(--tinta-tenue);border-bottom:1px solid var(--filete-forte);padding:.4rem .6rem .4rem 0}
+td{padding:.5rem .6rem .5rem 0;border-bottom:1px solid var(--filete);vertical-align:top}
+tr:last-child td{border-bottom:0}
+.mono{font-family:ui-monospace,Consolas,monospace}
+.aviso{background:var(--alerta-leve);border:1px solid var(--alerta-borda);color:var(--alerta);
+padding:.8rem 1rem;border-radius:4px;font-size:.9rem;margin:0 0 1rem}
+.nota{background:var(--acento-leve);border:1px solid var(--acento-borda);color:#1d5480;
+padding:.8rem 1rem;border-radius:4px;font-size:.9rem;margin:0 0 1rem}
+.barra{height:6px;background:var(--filete);border-radius:3px;overflow:hidden;margin-top:.25rem}
+.barra>div{height:100%;background:var(--alerta)}
+.chip{display:inline-block;font-size:.75rem;padding:.15rem .5rem;border-radius:3px;
+border:1px solid var(--filete-forte);color:var(--tinta-fraca);margin:0 .3rem .3rem 0}
+footer{margin-top:4rem;padding-top:1.5rem;border-top:1px solid var(--filete);
+font-size:.8rem;color:var(--tinta-tenue)}
+@media(prefers-color-scheme:dark){
+:root{--canvas:#14120f;--superficie:#1c1a17;--tinta:#f5f3ef;--tinta-fraca:#b8b2a9;
+--tinta-tenue:#8d8882;--filete:#2c2926;--filete-forte:#413d38;--acento:#6aa8d8;
+--acento-leve:#1a2733;--acento-borda:#2f4a5f;--alerta:#e08b83;--alerta-leve:#2b1a18;
+--alerta-borda:#4a2a26}}
+</style></head><body><div class="env">
+<header><div class="marca">Visão<span>Comp</span></div></header>
+
+<h1>Inspeção de qualidade por visão computacional</h1>
+<p class="sub">Uma plataforma onde você define o que quer detectar, fotografa, marca as
+peças, treina o modelo e inspeciona ao vivo — tudo pela tela, sem escrever código.</p>
+
+<h2>O que ela faz</h2>
+<div class="grade">
+  <div class="cartao"><h3>Coleta</h3><p>Envio de fotos pelo navegador, sessões de captura
+  e um guia que impede a base de nascer torta.</p></div>
+  <div class="cartao"><h3>Rotulagem</h3><p>Editor de caixas com atalhos de teclado e
+  salvamento automático ao navegar.</p></div>
+  <div class="cartao"><h3>Treino</h3><p>YOLO11 em subprocesso, com progresso por época e o
+  comando equivalente registrado.</p></div>
+  <div class="cartao"><h3>Avaliação</h3><p>Métricas por classe, matriz de confusão, e recusa
+  de apresentar número medido em foto que o modelo já viu.</p></div>
+  <div class="cartao"><h3>Inspeção</h3><p>Contagem por peça, sinaleiro e webhook, com dois
+  tempos de resposta medidos.</p></div>
+  <div class="cartao"><h3>Gestão</h3><p>Painel de não conformidade, histórico e exportação
+  que abre no Excel.</p></div>
+</div>
+
+<h2>Não é um detector de uma coisa só</h2>
+<p>As classes são do projeto, definidas por quem usa. O mesmo sistema serve para achar
+defeito numa peça, separar variedades de um produto ou reconhecer um objeto diferente —
+sem tocar no código. Os projetos abaixo existem no banco e usam domínios distintos.</p>
+<div class="cartao">
+  <h3>Projetos</h3>
+  <table><thead><tr><th>Projeto</th><th>Classes</th><th>Fotos</th><th>Caixas</th>
+  <th>Sessões</th></tr></thead><tbody>
+  <tr><td>Tubos</td><td><span class="chip">Tubo Com Defeito</span><span class="chip">Tubo Normal</span></td><td class="mono">112</td><td class="mono">245</td><td class="mono">5</td></tr><tr><td>Géis (outro domínio)</td><td><span class="chip">GEL DECATHLON CARAMELO</span><span class="chip">GEL DECATHLON LIMAO</span><span class="chip">GEL GU</span><span class="chip">GEL Z2</span><span class="chip">LIQUIDZ LIMAO</span><span class="chip">LIQUIDZ TANGERINA</span></td><td class="mono">0</td><td class="mono">0</td><td class="mono">0</td></tr>
+  </tbody></table>
+</div>
+
+<h2>Onde o sistema roda</h2>
+<p>O modelo roda numa placa de vídeo local, a câmera é USB e o banco é um arquivo em disco.
+Nada de inferência acontece na nuvem — não por escolha estética, mas porque treino precisa
+de GPU e inspeção precisa da câmera. Esta página é a única parte hospedada.</p>
+
+<div class="nota">
+Hoje: <b>112</b> fotos e <b>245</b> caixas marcadas em
+<b>2</b> projeto(s) — Tubos, Géis (outro domínio).
+Números completos em <a href="resultados/">resultados</a>.
+</div>
+
+<footer>
+Gerado em 06/09/2026 às 12:13. Esta página é uma fotografia dos dados —
+ela não consulta o sistema ao vivo.<br>
+Código aberto em <a href="https://github.com/lipefurlan/VisaoComp">github.com/lipefurlan/VisaoComp</a>.
+</footer></div></body></html>

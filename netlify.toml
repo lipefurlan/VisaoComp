@@ -1,0 +1,29 @@
+# Publicacao da vitrine (ADR-010).
+#
+# A Netlify serve APENAS a pasta `site/`, que e HTML estatico gerado por
+# `scripts/publicar_site.py`. Ela nao roda o backend, nao tem o banco e nao
+# alcanca a GPU nem a camera - isso tudo fica na maquina, e e proposital.
+#
+# Nao ha comando de build: as paginas sao geradas na maquina e commitadas. O
+# motivo e que gerar exige ler o banco SQLite local, que nao existe aqui.
+
+[build]
+  publish = "site"
+  command = ""
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    # A vitrine e HTML e CSS proprios, sem script alem do necessario. Travar a
+    # origem aqui e barato e evita que um dia alguem cole um script de terceiro
+    # sem pensar.
+    Content-Security-Policy = "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; script-src 'none'; frame-ancestors 'none'"
+
+# O JSON existe para quem quiser conferir a conta sem ler o HTML.
+[[headers]]
+  for = "/resultados/dados.json"
+  [headers.values]
+    Content-Type = "application/json; charset=utf-8"
