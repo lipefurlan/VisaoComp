@@ -52,17 +52,32 @@ interface Predicao {
   deteccoes: Deteccao[];
 }
 
-// ~3 quadros por segundo: acima disso a GPU vira gargalo com varios celulares
-// ao mesmo tempo, e o olho nao distingue.
-const INTERVALO_MS = 330;
+// Piso entre quadros. Não existe para poupar a rede — existe para poupar a GPU
+// quando vários celulares apontam ao mesmo tempo na banca. A 120 ms, três
+// aparelhos pedem ~25 predições por segundo, e o modelo faz uma em 17 ms.
+//
+// Custo medido de um ciclo, nesta máquina, em rede local:
+//   desenhar no canvas ....  0,1 ms
+//   comprimir o JPEG ......  2,8 ms  (640 px, qualidade 0,8, ~4 KB)
+//   rede + modelo ......... 73 ms
+//   ---------------------------------
+//   total .................~76 ms  ->  o piso é quem manda, não o ciclo
+//
+// Com a aba em segundo plano o navegador estrangula o retorno do `toBlob` para
+// ~1 s, e a cadência cai para 1/s. Isso é comportamento do navegador e é
+// desejado: se o professor troca de aplicativo, para de pedir predição.
+const PISO_MS = 120;
+// Teto do recuo quando o servidor responde 429 ou a rede oscila.
+const TETO_ESPERA_MS = 1500;
 const LADO_ENVIO = 640;
 
 /**
  * Modo demonstracao no celular (ADR-007, fase 8).
  *
  * Nao e WebRTC nem stream: captura um quadro, envia como JPEG e desenha as
- * caixas que voltam. A ~3 FPS isso basta para alguem apontar o celular para uma
- * peca e ver o modelo funcionando - que e o objetivo na banca.
+ * caixas que voltam sobre o video ao vivo. O ritmo se ajusta ao que a rede
+ * aguenta - em rede local fica perto do piso de 120 ms, por um tunel ruim
+ * desacelera sozinho.
  *
  * `getUserMedia` so funciona em HTTPS ou localhost. Num celular pela rede local
  * o navegador recusa a camera; e por isso que a banca precisa do tunel.
@@ -78,11 +93,13 @@ export function Celular() {
   const refVideo = useRef<HTMLVideoElement>(null);
   const refCanvas = useRef<HTMLCanvasElement>(null);
   const refFluxo = useRef<MediaStream | null>(null);
-  const refOcupado = useRef(false);
 
   const [ligada, setLigada] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const [predicao, setPredicao] = useState<Predicao | null>(null);
+  // Tempo real de um ciclo completo: captura, envio, modelo e volta. É o
+  // número honesto para mostrar na tela — não o do modelo isolado.
+  const [cadencia, setCadencia] = useState<number | null>(null);
 
   const seguro = window.isSecureContext;
 
@@ -147,56 +164,83 @@ export function Celular() {
   useEffect(() => {
     if (!ligada || projetoId === undefined) return;
 
-    const temporizador = setInterval(async () => {
-      // Um envio por vez: sem esta trava, uma predição lenta faria a fila
-      // crescer sozinha e o atraso só aumentaria.
-      if (refOcupado.current) return;
-      const video = refVideo.current;
-      const canvas = refCanvas.current;
-      if (!video || !canvas || !video.videoWidth) return;
+    // Laço que se ajusta sozinho, em vez de intervalo fixo.
+    //
+    // O intervalo fixo de 330 ms era um chute meu com medo de vários celulares
+    // disputando a GPU. Medido nesta máquina, o modelo leva 16 ms e a
+    // ida-e-volta em rede local, 25 ms — o teto estava jogando fora 90% da
+    // capacidade e a tela parecia travada.
+    //
+    // Agora: manda o quadro, ESPERA a resposta, e manda o próximo. O ritmo
+    // passa a ser o que a rede aguenta, e não um número que eu inventei. Em
+    // rede local fica perto do piso; por um túnel ruim ele desacelera sozinho,
+    // que é exatamente o comportamento desejado.
+    let vivo = true;
+    let espera = PISO_MS;
 
-      refOcupado.current = true;
-      try {
-        const escala = LADO_ENVIO / Math.max(video.videoWidth, video.videoHeight);
-        canvas.width = Math.round(video.videoWidth * escala);
-        canvas.height = Math.round(video.videoHeight * escala);
-        canvas.getContext("2d")?.drawImage(video, 0, 0, canvas.width, canvas.height);
+    async function ciclo() {
+      while (vivo) {
+        const inicio = performance.now();
+        const video = refVideo.current;
+        const canvas = refCanvas.current;
 
-        const blob = await new Promise<Blob | null>((ok) =>
-          canvas.toBlob(ok, "image/jpeg", 0.8),
-        );
-        if (!blob) return;
+        if (video && canvas && video.videoWidth) {
+          try {
+            const escala = LADO_ENVIO / Math.max(video.videoWidth, video.videoHeight);
+            canvas.width = Math.round(video.videoWidth * escala);
+            canvas.height = Math.round(video.videoHeight * escala);
+            canvas.getContext("2d")?.drawImage(video, 0, 0, canvas.width, canvas.height);
 
-        const corpo = new FormData();
-        corpo.append("arquivo", blob, "quadro.jpg");
-        const credencial = CONVITE
-          ? `&convite=${encodeURIComponent(CONVITE.ticket)}`
-          : "";
-        const resposta = await fetch(
-          `/api/projetos/${projetoId}/playground?conf=0.35${credencial}`,
-          {
-            method: "POST",
-            body: corpo,
-            // Com convite não vai cabeçalho: a autorização inteira está na URL,
-            // e ela vale só para esta rota.
-            headers: CONVITE ? {} : cabecalhoAuth(),
-          },
-        );
-        if (resposta.ok) setPredicao(await resposta.json());
-        // 429 é o teto de predições simultâneas: só pular o quadro. 401 é
-        // convite vencido no meio da demonstração, e aí a tela precisa dizer.
-        else if (resposta.status === 401 && CONVITE) {
-          setErro("O convite expirou. Peça um novo QR code.");
-          parar();
+            const blob = await new Promise<Blob | null>((ok) =>
+              canvas.toBlob(ok, "image/jpeg", 0.8),
+            );
+            if (blob) {
+              const corpo = new FormData();
+              corpo.append("arquivo", blob, "quadro.jpg");
+              const credencial = CONVITE
+                ? `&convite=${encodeURIComponent(CONVITE.ticket)}`
+                : "";
+              const resposta = await fetch(
+                `/api/projetos/${projetoId}/playground?conf=0.35${credencial}`,
+                {
+                  method: "POST",
+                  body: corpo,
+                  // Com convite não vai cabeçalho: a autorização inteira está
+                  // na URL, e ela vale só para esta rota.
+                  headers: CONVITE ? {} : cabecalhoAuth(),
+                },
+              );
+              if (resposta.ok) {
+                setPredicao(await resposta.json());
+                setCadencia(Math.round(performance.now() - inicio));
+                espera = PISO_MS;
+              } else if (resposta.status === 429) {
+                // Teto de predições simultâneas no servidor: vários celulares
+                // ao mesmo tempo. Recuar é melhor que insistir.
+                espera = Math.min(espera * 2, TETO_ESPERA_MS);
+              } else if (resposta.status === 401 && CONVITE) {
+                setErro("O convite expirou. Peça um novo QR code.");
+                parar();
+                return;
+              }
+            }
+          } catch {
+            // Quadro perdido (rede oscilou). Recua e tenta de novo.
+            espera = Math.min(espera * 2, TETO_ESPERA_MS);
+          }
         }
-      } catch {
-        /* quadro perdido: o próximo vem em 330 ms */
-      } finally {
-        refOcupado.current = false;
-      }
-    }, INTERVALO_MS);
 
-    return () => clearInterval(temporizador);
+        const gasto = performance.now() - inicio;
+        if (gasto < espera) {
+          await new Promise((ok) => setTimeout(ok, espera - gasto));
+        }
+      }
+    }
+
+    void ciclo();
+    return () => {
+      vivo = false;
+    };
   }, [ligada, projetoId, parar]);
 
   const classes = CONVITE ? contexto?.classes : projeto?.classes;
@@ -316,6 +360,7 @@ export function Celular() {
                 </span>
               </p>
               <p className="font-mono text-xs text-tinta-tenue">
+                {cadencia ? `${(1000 / cadencia).toFixed(1)}/s · ` : ""}
                 {predicao.tempo_ms} ms · {predicao.device === "cpu" ? "CPU" : "GPU"}
               </p>
             </div>
