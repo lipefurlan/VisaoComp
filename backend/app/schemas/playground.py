@@ -52,3 +52,6 @@ class ContextoConvite(BaseModel):
     modelo: str | None
     modelo_versao: int | None
     classes: list[ClasseDoConvite]
+    # Vitrine publica do projeto, se configurada. A tela do celular usa como
+    # caminho de volta: sem menu e sem login, sair de la e um beco sem saida.
+    site_publico: str | None = None

@@ -39,6 +39,12 @@ class Config(BaseSettings):
     BIND_HOST: str = "127.0.0.1"
     ACCESS_TOKEN_HOURS: int = 8
 
+    # Pagina publica do projeto (a vitrine estatica). A tela do celular oferece
+    # um caminho de volta para ca depois da demonstracao - sem isso o professor
+    # fica preso numa tela sem saida, porque `/celular` nao tem menu.
+    # Vazio = o link nao aparece.
+    SITE_PUBLICO: str = ""
+
     @property
     def raizes_import(self) -> list[Path]:
         """Caminhos autorizados para `import` de pasta local (§16)."""

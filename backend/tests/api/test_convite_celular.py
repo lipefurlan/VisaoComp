@@ -71,7 +71,17 @@ def test_contexto_nao_vaza_numero_nenhum_da_base(cliente, projeto):
         f"/api/projetos/{criado['id']}/playground/convite/contexto", params={"convite": ticket}
     ).json()
 
-    assert set(corpo) == {"projeto_id", "projeto_nome", "modelo", "modelo_versao", "classes"}
+    # Conjunto EXATO, de proposito: se alguem acrescentar um campo ao contexto,
+    # este teste quebra e obriga a decidir se aquele dado pode mesmo sair sem
+    # login. `site_publico` passou por aqui e e um endereco, nao um dado da base.
+    assert set(corpo) == {
+        "projeto_id",
+        "projeto_nome",
+        "modelo",
+        "modelo_versao",
+        "classes",
+        "site_publico",
+    }
 
 
 def test_sem_convite_e_sem_token_e_401(cliente, projeto):

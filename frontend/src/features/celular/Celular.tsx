@@ -30,6 +30,7 @@ interface ContextoConvite {
   modelo: string | null;
   modelo_versao: number | null;
   classes: ClasseDoConvite[];
+  site_publico: string | null;
 }
 
 interface Deteccao {
@@ -345,6 +346,20 @@ export function Celular() {
           Nada é gravado: os quadros são analisados e descartados. Esta tela é uma
           demonstração — a inspeção da linha roda com câmera fixa e conta cada peça uma vez.
         </p>
+
+        {/* Saída. Esta tela não tem menu: sem este link, quem chega pelo QR fica
+            preso, e o convite expira em minutos deixando uma tela morta. */}
+        {contexto?.site_publico && (
+          <a
+            href={contexto.site_publico}
+            className="mt-4 inline-block text-xs text-acento underline"
+            // A demonstração fica aberta na aba atual; o site abre em outra.
+            target="_blank"
+            rel="noreferrer"
+          >
+            Conhecer o projeto →
+          </a>
+        )}
       </div>
     </div>
   );

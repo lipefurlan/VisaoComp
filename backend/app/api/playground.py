@@ -21,6 +21,7 @@ from sqlalchemy.orm import Session
 from starlette.concurrency import run_in_threadpool
 
 from app.api.projetos import _do_usuario
+from app.config import obter_config
 from app.core import tickets
 from app.core.rbac import esquema_bearer, exigir_perfis, usuario_atual
 from app.db import obter_sessao
@@ -156,6 +157,7 @@ def contexto_do_convite(
             ClasseDoConvite(nome=c.nome, cor=c.cor, eh_defeito=c.eh_defeito)
             for c in projeto.classes
         ],
+        site_publico=obter_config().SITE_PUBLICO or None,
     )
 
 
