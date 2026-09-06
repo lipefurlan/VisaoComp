@@ -362,6 +362,11 @@ def bloco_html(b: dict) -> str:
 
 def montar(dados: dict) -> str:
     capitulos = dados["capitulos"]
+    # Cabecalho corrente de cada pagina. Vem dos dados porque este gerador
+    # serve mais de um documento; deixar "Guia da equipe" fixo carimbava o
+    # PDF de custos com o nome do outro.
+    corrente = esc(dados.get("corrente") or dados["titulo"]) + " &middot; Visão<span></span>Comp"
+    corrente = corrente.replace("<span></span>", "")
 
     sumario = "".join(
         f'<li><span><span class="t">{esc(c["titulo"])}</span>'
@@ -374,7 +379,7 @@ def montar(dados: dict) -> str:
         blocos = "".join(bloco_html(b) for b in c["blocos"])
         corpo += (
             f'<section class="cap">'
-            f'<div class="corrente">Guia da equipe &middot; VisãoComp</div>'
+            f'<div class="corrente">{corrente}</div>'
             f'<h2>{esc(c["titulo"])}</h2>'
             f'<p class="sub">{esc(c["subtitulo"])}</p>'
             f"{blocos}</section>"
@@ -382,7 +387,7 @@ def montar(dados: dict) -> str:
 
     return f"""<!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8">
-<title>Guia da equipe - VisãoComp</title>
+<title>{esc(dados["titulo"])} - VisãoComp</title>
 <style>{CSS}</style></head><body>
 
 <section class="capa">
@@ -393,7 +398,7 @@ def montar(dados: dict) -> str:
 </section>
 
 <section class="sumario">
-  <div class="corrente">Guia da equipe &middot; VisãoComp</div>
+  <div class="corrente">{corrente}</div>
   <h2 style="margin:0;font-size:19pt;font-weight:600;">O que tem aqui dentro</h2>
   <ol>{sumario}</ol>
   {dados.get("apos_sumario", "")}

@@ -1096,6 +1096,7 @@ ANEXOS = f"""
 
 DADOS = {
     "titulo": "Guia da equipe de captura",
+    "corrente": "Guia da equipe",
     "subtitulo": "As seis tarefas que fazem o sistema de inspeção existir de verdade — "
     "montar a bancada, fotografar, marcar, gravar, ensaiar e medir. "
     "Escrito para quem nunca fez isso.",
