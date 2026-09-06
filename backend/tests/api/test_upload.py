@@ -70,16 +70,22 @@ def test_foto_repetida_e_ignorada_e_reportada(cliente, projeto):
     igual = _jpeg((7, 7, 7))
 
     primeiro = _enviar(
-        cliente, criado["id"], cabecalho,
-        [("arquivos", ("a.jpg", igual, "image/jpeg"))], nova_sessao="rig-A",
+        cliente,
+        criado["id"],
+        cabecalho,
+        [("arquivos", ("a.jpg", igual, "image/jpeg"))],
+        nova_sessao="rig-A",
     ).json()
-    sessao_id = cliente.get(
-        f"/api/projetos/{criado['id']}/sessoes", headers=cabecalho
-    ).json()[0]["id"]
+    sessao_id = cliente.get(f"/api/projetos/{criado['id']}/sessoes", headers=cabecalho).json()[0][
+        "id"
+    ]
     # Mesmo conteudo, outro nome: o sha256 e do CONTEUDO.
     segundo = _enviar(
-        cliente, criado["id"], cabecalho,
-        [("arquivos", ("copia.jpg", igual, "image/jpeg"))], sessao_id=sessao_id,
+        cliente,
+        criado["id"],
+        cabecalho,
+        [("arquivos", ("copia.jpg", igual, "image/jpeg"))],
+        sessao_id=sessao_id,
     ).json()
 
     assert primeiro["importadas"] == 1
@@ -95,7 +101,9 @@ def test_zip_com_fotos_entra_como_lote(cliente, projeto):
         zf.writestr("leiame.txt", b"nao e imagem")
 
     resposta = _enviar(
-        cliente, criado["id"], cabecalho,
+        cliente,
+        criado["id"],
+        cabecalho,
         [("arquivos", ("cartao.zip", buffer.getvalue(), "application/zip"))],
         nova_sessao="celular-C",
     )
@@ -109,7 +117,9 @@ def test_nome_de_arquivo_nao_vira_caminho(cliente, projeto, tmp_path):
     criado, cabecalho = projeto
 
     resposta = _enviar(
-        cliente, criado["id"], cabecalho,
+        cliente,
+        criado["id"],
+        cabecalho,
         [("arquivos", ("..\\..\\app.db.jpg", _jpeg(), "image/jpeg"))],
         nova_sessao="rig-A",
     )
@@ -129,7 +139,9 @@ def test_zip_bomba_e_recusado(cliente, projeto):
         zf.writestr("bomba.jpg", b"\0" * (20 * 1024 * 1024))
 
     resposta = _enviar(
-        cliente, criado["id"], cabecalho,
+        cliente,
+        criado["id"],
+        cabecalho,
         [("arquivos", ("bomba.zip", buffer.getvalue(), "application/zip"))],
         nova_sessao="x",
     )
@@ -142,7 +154,9 @@ def test_arquivo_que_nao_e_imagem_e_reportado_sem_derrubar_o_lote(cliente, proje
     criado, cabecalho = projeto
 
     corpo = _enviar(
-        cliente, criado["id"], cabecalho,
+        cliente,
+        criado["id"],
+        cabecalho,
         [
             ("arquivos", ("boa.jpg", _jpeg(), "image/jpeg")),
             ("arquivos", ("quebrada.jpg", b"isto nao e um JPEG", "image/jpeg")),
@@ -159,7 +173,9 @@ def test_sem_sessao_escolhida_e_400_com_instrucao(cliente, projeto):
     criado, cabecalho = projeto
 
     resposta = _enviar(
-        cliente, criado["id"], cabecalho,
+        cliente,
+        criado["id"],
+        cabecalho,
         [("arquivos", ("a.jpg", _jpeg(), "image/jpeg"))],
     )
 
@@ -171,14 +187,20 @@ def test_sessao_de_outro_projeto_e_404(cliente, projeto):
     criado, cabecalho = projeto
     outro = cliente.post("/api/projetos", json={"nome": "Outro"}, headers=cabecalho).json()
     _enviar(
-        cliente, outro["id"], cabecalho,
-        [("arquivos", ("a.jpg", _jpeg(), "image/jpeg"))], nova_sessao="do outro",
+        cliente,
+        outro["id"],
+        cabecalho,
+        [("arquivos", ("a.jpg", _jpeg(), "image/jpeg"))],
+        nova_sessao="do outro",
     )
     alheia = cliente.get(f"/api/projetos/{outro['id']}/sessoes", headers=cabecalho).json()[0]["id"]
 
     resposta = _enviar(
-        cliente, criado["id"], cabecalho,
-        [("arquivos", ("b.jpg", _jpeg((9, 9, 9)), "image/jpeg"))], sessao_id=alheia,
+        cliente,
+        criado["id"],
+        cabecalho,
+        [("arquivos", ("b.jpg", _jpeg((9, 9, 9)), "image/jpeg"))],
+        sessao_id=alheia,
     )
 
     assert resposta.status_code == 404
@@ -189,8 +211,11 @@ def test_operador_nao_envia_fotos(cliente, autenticado, projeto):
     do_operador = autenticado(Perfil.operador)
 
     resposta = _enviar(
-        cliente, criado["id"], do_operador,
-        [("arquivos", ("a.jpg", _jpeg(), "image/jpeg"))], nova_sessao="x",
+        cliente,
+        criado["id"],
+        do_operador,
+        [("arquivos", ("a.jpg", _jpeg(), "image/jpeg"))],
+        nova_sessao="x",
     )
 
     assert resposta.status_code == 403

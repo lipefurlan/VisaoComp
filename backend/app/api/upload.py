@@ -167,9 +167,7 @@ async def enviar(
                     sessao_id=destino.id,
                     arquivo=relativo(resultado.caminho_trabalho),
                     arquivo_original=(
-                        relativo(resultado.caminho_original)
-                        if resultado.caminho_original
-                        else None
+                        relativo(resultado.caminho_original) if resultado.caminho_original else None
                     ),
                     thumb=relativo(resultado.caminho_thumb),
                     largura=resultado.largura,

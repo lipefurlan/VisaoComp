@@ -228,12 +228,18 @@ def test_trocar_senha_pelo_patch(cliente, admin):
 
     cliente.patch(f"/api/usuarios/{novo['id']}", json={"senha": "outrasenha123"}, headers=admin)
 
-    assert cliente.post(
-        "/api/auth/login", json={"email": "c@demo.com.br", "senha": "outrasenha123"}
-    ).status_code == 200
-    assert cliente.post(
-        "/api/auth/login", json={"email": "c@demo.com.br", "senha": "segredo12345"}
-    ).status_code == 401
+    assert (
+        cliente.post(
+            "/api/auth/login", json={"email": "c@demo.com.br", "senha": "outrasenha123"}
+        ).status_code
+        == 200
+    )
+    assert (
+        cliente.post(
+            "/api/auth/login", json={"email": "c@demo.com.br", "senha": "segredo12345"}
+        ).status_code
+        == 401
+    )
 
 
 def test_supervisor_nao_lista_usuarios(cliente, autenticado, admin):
@@ -280,6 +286,7 @@ def test_supervisor_ve_a_licenca_mas_nao_instala(cliente, autenticado, admin):
     do_supervisor = autenticado(Perfil.supervisor)
 
     assert cliente.get("/api/licenca", headers=do_supervisor).status_code == 200
-    assert cliente.post(
-        "/api/licenca", json={"chave": "x" * 30}, headers=do_supervisor
-    ).status_code == 403
+    assert (
+        cliente.post("/api/licenca", json={"chave": "x" * 30}, headers=do_supervisor).status_code
+        == 403
+    )
