@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import { ErroApi } from "@/api/client";
+import { PainelEnvio } from "@/features/imagens/Enviar";
 import {
   type StatusImagem,
   urlArquivo,
@@ -123,6 +124,8 @@ export function Imagens() {
           ]}
         />
       </div>
+
+      <PainelEnvio projetoId={idAtivo} />
 
       <PainelImportacao projetoId={idAtivo} />
 
