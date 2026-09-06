@@ -276,6 +276,61 @@ SSR, que este build nao faz. Reavaliar depois da banca, nao antes.
 
 ---
 
+## ADR-009 - Por que o backend nao vai para o Railway
+**Data:** 06/09/2026 · **Status:** aceita · **Plano:** §5, §13, §19 · **Origem:** pergunta do Felipe
+
+**Contexto.** O Felipe perguntou por que nao usar aqui o mesmo arranjo que ele usa na
+Cerchia: frontend estatico na Netlify, backend no Railway. A pergunta e boa e a resposta
+precisa ser precisa, porque "por que nao usaram a nuvem?" esta na lista de perguntas
+provaveis do `roteiro_banca.md`. Responder "porque e local" nao e resposta.
+
+**O padrao nao esta errado.** Para um backend que recebe HTTP, conversa com o banco e
+devolve JSON, Railway e exatamente a ferramenta certa. A diferenca esta no que ESTE backend
+faz: **2.733 das ~9.000 linhas existem para dirigir uma GPU e uma camera** que estao na mesa.
+
+| Modulo | Linhas | Por que nao sobe |
+|---|---|---|
+| `services/training_scheduler.py` | 560 | agenda treino na RTX 3060, mede VRAM livre por `mem_get_info` |
+| `inference/camera_worker.py` | 459 | abre a webcam USB por DirectShow |
+| `api/inspecoes.py` | 420 | stream MJPEG e HUD por SSE |
+| `services/inspecao.py` | 415 | sessao de inspecao sobre a camera |
+| `api/playground.py` | 291 | carrega o modelo na GPU |
+| `workers/train.py` + `evaluate.py` | 393 | Ultralytics em subprocesso |
+
+**O que foi verificado na documentacao oficial do Railway (06/09/2026):**
+
+1. **Nao ha GPU em nenhum plano.** As tabelas de recursos listam vCPU, RAM, disco efemero e
+   volume. Nem a pagina de precos nem a de escalonamento mencionam GPU ou CUDA. O unico
+   registro publico e um pedido de recurso no forum deles, sem data nem compromisso.
+2. **Nao ha acesso a USB.** Nenhuma pagina documenta device passthrough, `/dev/*` ou
+   container privilegiado. O unico canal de entrada e rede.
+3. **O corte de tempo e mais matizado do que parecia.** Requisicoes HTTP duram ate 15 min
+   *enquanto houver dados trafegando*, e caem com 5 min sem trafego. WebSocket e isento.
+   SSE nao e isento, mas o proprio Railway documenta a saida (heartbeat a cada menos de
+   5 min, reconectar antes dos 15) - entao o HUD seria adaptavel. O MJPEG nao: e uma
+   resposta unica e longa, e cada corte faz a imagem piscar.
+4. **SQLite em volume e suportado e documentado** como caso de uso. O Hobby da 5 GB. Ou
+   seja, o banco NAO e o obstaculo - a correcao aqui e minha: eu tinha listado o SQLite
+   junto da GPU e da camera como se fosse igualmente impossivel, e nao e.
+
+**Decisao.** O backend continua inteiro na maquina, como o §5 ja definia. O que muda e a
+justificativa registrada: nao e "porque decidimos local", e sim que treino e inspecao
+dependem de hardware que nao existe no destino.
+
+**O que o Railway hospedaria bem, se um dia isto virar produto.** A camada de gestao
+inteira: auth, projetos, classes, acervo, rotulagem, datasets, dashboard, historico,
+exportacao, usuarios e licenca. A arquitetura correta seria essa metade na nuvem e um
+agente local que puxa treinos e roda a inspecao - que e como produtos de MLOps se
+organizam. Custa separar o backend em dois, trocar SQLite por Postgres e escrever o
+agente: semanas. Fora de questao a tres semanas do freeze, e registrado aqui como o
+caminho de evolucao.
+
+**Consequencia para a banca.** A resposta a "por que nao usaram a nuvem?" passa a ser
+verificavel: sem GPU nao ha treino (25 s na 3060 contra minutos em CPU) e sem USB nao ha
+camera. Detalhes e fontes em `docs/hospedagem.md`.
+
+---
+
 ## Go/no-go CUDA (D+1)
 **Status:** pendente - depende do Dia 0 (Python do python.org + driver >= 560).
 

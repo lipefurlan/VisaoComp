@@ -39,7 +39,7 @@ A terceira linha é a que elimina quase todas as opções.
 | **Cloudflare Tunnel nomeado**, movendo o DNS para a Cloudflare | US$ 0 | sim | sim | banca e produção, ao custo de sair do Netlify DNS |
 | **Cloudflare Tunnel** mantendo o DNS na Netlify | **US$ 250/mês** (exige plano Business) | sim | sim | ninguém. É 50× o Railway |
 | **ngrok** com domínio próprio | US$ 20/mês + consumo | **sim, por CNAME**, sem mexer nos nameservers | sim | produção, se aceitar pagar |
-| **Railway** como ponta pública + túnel reverso | cabe nos US$ 5 que você já paga | sim | **não** — corta a requisição HTTP em 15 min | banca, e mesmo assim com ressalva |
+| **Railway** hospedando a API | cabe nos US$ 5 que você já paga | sim | **não** — sem GPU e sem USB; o MJPEG não sobrevive ao corte de 15 min | a metade de gestão, se um dia virar produto |
 | **Tailscale Funnel** | US$ 0 | **não** — só `*.ts.net` | não documentado | atalho entre você e seus amigos |
 | **Proxy da Netlify** (`_redirects` → túnel) | US$ 0 | sim | **não** — corta em 26 s e não passa SSE | só a tela do celular |
 | **VPS próprio** (Oracle Always Free, Hetzner) + frp | US$ 0 a 30 | sim | sim | produção de verdade, 3 a 6 h de trabalho |
@@ -105,20 +105,45 @@ O plano gratuito **não serve**: não aceita domínio próprio, mostra uma pági
 de cada acesso, e a cota de 20.000 requisições por mês acaba em menos de 2 horas — a tela do
 celular manda um quadro a cada 330 ms, o que dá cerca de 10.800 requisições por hora.
 
-### Railway — 15 minutos, e o vídeo não é WebSocket
+### Railway — hospeda metade do sistema muito bem, e a outra metade de jeito nenhum
 
-Você já paga US$ 5 lá, e um relay reverso caberia nesse valor. Mas o proxy do Railway
-**fecha a requisição HTTP com 5 minutos sem tráfego, e no máximo 15 minutos mesmo
-transferindo dados**. Só WebSocket é isento.
+Esta é a pergunta certa a fazer, porque "estático na Netlify + API no Railway" é o padrão
+moderno e é o que o Felipe já usa na Cerchia. Vale separar o que é verdade do que não é.
 
-E aqui está o detalhe que decide: o VisãoComp usa **MJPEG e SSE, não WebSocket**. Os dois
-seriam cortados. O HUD religa sozinho (é o comportamento do `EventSource`), mas a imagem do
-vídeo congela e não volta.
+**O que o Railway hospedaria bem.** A camada de gestão inteira: autenticação, projetos,
+classes, acervo de imagens, rotulagem, datasets, dashboard, histórico, exportação, usuários
+e licença. Inclusive o SQLite — volumes persistentes existem, o Hobby dá 5 GB, e a própria
+documentação cita SQLite em volume como caso de uso previsto. Nada disso é obstáculo.
 
-Sua leitura está certa — 15 minutos dá para uma banca de 20 minutos, desde que alguém
-recarregue a página no meio. Para produção não serve. E há o custo escondido: montar um
-`frps` no Railway e um `frpc` como serviço no Windows é trabalho real, de 3 a 6 horas, para
-economizar US$ 20/mês numa semana em que o tempo vale mais que isso.
+**O que ele não hospeda, e não é questão de plano.**
+
+| O que falta | Verificado na doc oficial |
+|---|---|
+| **GPU** | As tabelas de recursos listam apenas vCPU, RAM, disco efêmero e volume. Nenhuma página de preços ou de escalonamento menciona GPU ou CUDA. O único registro público é um pedido de recurso no fórum deles, sem data |
+| **Acesso a USB** | Não há device passthrough, `/dev/*` nem container privilegiado em nenhuma página. O único canal de entrada documentado é rede |
+
+Sem GPU não há treino: o preset "Rápido" leva 25 s na RTX 3060 e o "Preciso" não roda em
+CPU. Sem USB não há a câmera do rig — ela está pendurada no rig, ligada no notebook.
+
+**Sobre os 15 minutos, com a precisão que faltava.** O texto oficial é: requisições HTTP
+duram *até* 15 minutos **enquanto houver dados trafegando**, e são fechadas com **5 minutos
+sem tráfego**. WebSocket é isento e pode ficar aberto indefinidamente.
+
+SSE **não** é isento, mas o próprio Railway documenta a saída: mandar um heartbeat a cada
+menos de 5 minutos e reconectar antes dos 15. Ou seja, o HUD da inspeção seria adaptável.
+
+O que não se adapta é o **MJPEG**: ele é uma resposta única e longa, e a cada corte a imagem
+pisca. Uma inspeção de linha é um stream que fica aberto o turno inteiro.
+
+**Preços do Hobby, confirmados:** US$ 5/mês, com US$ 5 de consumo *incluídos na
+mensalidade* (não somados). RAM US$ 10/GB/mês, vCPU US$ 20/vCPU/mês, egresso US$ 0,05/GB,
+volume US$ 0,15/GB/mês.
+
+**Conclusão.** Railway não está descartado por ser ruim — ele está descartado *para este
+backend*, porque 2.733 das ~9.000 linhas dele existem para dirigir uma GPU e uma câmera que
+estão na mesa do Felipe. Mover a metade que caberia lá significa separar o backend em dois,
+trocar SQLite por Postgres e escrever um agente local que puxa os treinos. É a arquitetura
+certa se isto virar produto; não é a decisão certa a três semanas do freeze.
 
 ### Tailscale Funnel — HTTPS de graça, mas o domínio não vem junto
 
