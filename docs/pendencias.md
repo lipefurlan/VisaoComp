@@ -15,9 +15,9 @@ outras pessoas.
 | **D1** | **Qual objeto e quais classes** | a campanha inteira, o guia, o rig | Seus amigos precisam do número de cada classe impresso antes da primeira caixa. Sem isso eles chutam, e a base sai com rótulo trocado — erro invisível que só aparece na nota final |
 | **D2** | **Alguma classe é "a que não deveria estar aqui"?** | a lâmpada, o webhook, a taxa de NC, o Pareto | Sem nenhuma classe marcada, a contagem e a classificação funcionam, mas o sinaleiro fica apagado a demonstração inteira. Some a metade mais visual da banca |
 | **D3** | **Data da banca** | o cronograma inteiro | O freeze é 3 semanas antes e a última sessão de fotos precisa cair 10 dias antes. Hoje assumo a semana mais cedo de novembro — o pior caso |
-| **D4** | **O endereço na internet** | a vitrine e a demo do celular | Três caminhos com custos diferentes; detalhe na seção 3 |
+| ~~D4~~ | ~~O endereço na internet~~ | — | **decidido: caminho A** (vitrine estática + túnel na hora). Passo a passo em `docs/publicar.md` |
 | **D5** | **Nome do produto** (§21.7) | telas, README, monografia | Hoje o sistema se chama "VisãoComp" em todo lugar. Se for mudar, quanto antes melhor |
-| D6 | Orçamento para Arduino (~R$ 60) | o LED físico | É item "S" — a lâmpada virtual já cumpre o papel na banca |
+| ~~D6~~ | ~~Arduino~~ | — | **decidido: não fazer.** O celular do professor virou o sinaleiro — mostra a classe e acende o aviso de não conformidade. O Arduino perdeu a função |
 | D7 | Cliente piloto para vídeo real | validação em ambiente real | Item de tese, não de código |
 
 **Já respondidas nesta rodada:** existem peças físicas de sobra (§21.2), o
