@@ -14,7 +14,11 @@
  * dado atras dela.
  */
 export function abrirSemLogin(caminho: string, busca: string): boolean {
-  if (caminho !== "/celular") return false;
+  // Duas rotas, e so estas duas:
+  //   /celular  - aponta a camera e ve as caixas (convite do playground)
+  //   /entrar   - cria a propria conta a partir do convite do QR
+  // Qualquer outra continua na porta.
+  if (caminho !== "/celular" && caminho !== "/entrar") return false;
   // So a PRESENCA do convite; validar assinatura aqui seria teatro, porque o
   // navegador nao tem a chave. Quem valida e o servidor.
   return new URLSearchParams(busca).get("c") !== null;

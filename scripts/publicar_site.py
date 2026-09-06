@@ -306,6 +306,16 @@ def _galeria() -> str:
 def vitrine(d: dict) -> str:
     p = d["projetos"]
     galeria = _galeria()
+    # O botao so existe quando ha tunel aberto. Vitrine prometendo "entrar" e
+    # entregando erro e pior que vitrine sem botao.
+    convite = (
+        f'<div class="nota" style="margin-top:1.5rem"><b>A plataforma está no ar agora.</b> '
+        f'<a href="{esc(d["tunel"])}">Abrir</a> — ou aponte a câmera no QR code da '
+        f"apresentação para criar seu acesso. O endereço vale enquanto a demonstração "
+        f"estiver acontecendo.</div>"
+        if d.get("tunel")
+        else ""
+    )
     total_img = sum(x["imagens"] for x in p)
     total_cx = sum(x["caixas"] for x in p)
     dominios = ", ".join(x["nome"] for x in p) or "—"
@@ -330,6 +340,8 @@ peças, treina o modelo e inspeciona ao vivo — tudo pela tela, sem escrever c�
   <div class="cartao"><h3>Gestão</h3><p>Painel de não conformidade, histórico e exportação
   que abre no Excel.</p></div>
 </div>
+
+{convite}
 
 <h2>As telas</h2>
 <p>Capturas do sistema rodando, com os dados que estão no banco. Não são maquete:
@@ -471,10 +483,28 @@ def resultados(d: dict) -> str:
 """
 
 
+def _tunel_do_argv() -> str:
+    """`--tunel <url>`: o endereco publico do dia, para o botao da vitrine.
+
+    O tunel sorteia um endereco novo a cada abertura, entao ele nao pode ser
+    fixo no codigo. Sem o argumento, o botao simplesmente nao aparece - e a
+    vitrine continua valendo sozinha, que e o ponto do caminho escolhido.
+    """
+    if "--tunel" not in sys.argv:
+        return ""
+    i = sys.argv.index("--tunel")
+    url = sys.argv[i + 1].strip().rstrip("/") if i + 1 < len(sys.argv) else ""
+    if url and not url.startswith("https://"):
+        raise SystemExit("o tunel precisa ser https: o navegador so libera camera em HTTPS")
+    return url
+
+
 def main() -> None:
     incluir_demo = "--incluir-demo" in sys.argv
+    tunel = _tunel_do_argv()
     with SessionLocal() as bd:
         dados = coletar(bd, incluir_demo)
+    dados["tunel"] = tunel
 
     (SAIDA / "resultados").mkdir(parents=True, exist_ok=True)
     (SAIDA / "index.html").write_text(

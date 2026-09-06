@@ -1,5 +1,5 @@
 {
- "gerado_em": "2026-09-06 12:20:52.064720-03:00",
+ "gerado_em": "2026-09-06 19:36:45.483462-03:00",
  "incluir_demo": false,
  "projetos": [
   {
@@ -133,5 +133,6 @@
     "Split aleatorio sobre uma unica cena: as imagens de validacao sao quase-copias das de treino, entao as metricas superestimam o desempenho em pecas novas."
    ]
   }
- ]
+ ],
+ "tunel": ""
 }

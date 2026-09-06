@@ -331,6 +331,61 @@ camera. Detalhes e fontes em `docs/hospedagem.md`.
 
 ---
 
+## ADR-011 - Convite de acesso: o professor cria a propria conta
+**Data:** 06/09/2026 · **Status:** aceita, implementada · **Plano:** §4, §16 · **Sucede:** ADR-008
+
+**Contexto.** A ADR-008 resolveu a tela do celular com um convite que abre UMA
+funcao. Na banca, porem, o Felipe quer que os professores entrem na plataforma
+inteira - abram a inspecao, vejam a contagem e o sinaleiro ao vivo. O convite do
+celular nao serve para isso, e as alternativas eram piores:
+
+| Alternativa | Por que nao |
+|---|---|
+| Passar a senha do admin no telao | irrevogavel, abre tudo, e some o registro de quem fez o que |
+| Cadastrar cada professor na hora | nao da tempo, e ninguem sabe o e-mail de ninguem |
+| Deixar a plataforma sem login durante a banca | qualquer varredura da internet entra junto |
+
+**Decisao.** Um convite assinado que deixa quem o recebe **criar a propria
+conta** na empresa. QR no telao, cada um abre no proprio aparelho, escolhe nome
+e senha, e cai direto na tela combinada.
+
+Tres travas, e cada uma tem motivo:
+
+1. **O perfil vem do convite, nunca do corpo do pedido.** O escopo assinado
+   carrega `operador`, e e so isso que a rota cria. O schema nem tem campo
+   `perfil` - mandar um no JSON e ignorado, com teste afirmando isso.
+2. **Validade escolhida na hora, com teto de 8 h.** O tunel e publico: quem
+   tiver o link entra, nao so quem esta na sala. Convite sem prazo e senha
+   compartilhada com o mundo.
+3. **`empresa_id` viaja na URL, mas entra no escopo assinado.** Mesmo desenho do
+   convite do celular. Trocar o id na URL invalida a assinatura.
+
+**Por que operador e nao supervisor.** O operador inspeciona e ve as proprias
+sessoes. Nao apaga dataset, nao dispara treino, nao mexe em usuario. Se o link
+vazar, o estrago possivel e pequeno - e um professor curioso nao consegue tomar
+a GPU no meio da apresentacao disparando um treino.
+
+**Um detalhe que virou trava.** O parametro `destino` (a tela em que a pessoa
+cai) e um caminho, e `//outro.site` e uma URL absoluta disfarcada de caminho.
+Sem validar, o convite viraria um redirecionamento aberto a partir de um
+endereco que a banca confia. A rota recusa qualquer destino que nao comece com
+`/` ou que comece com `//`.
+
+**A licenca e conferida ANTES de criar a conta.** Sem ela o login seria recusado
+logo em seguida, e a pessoa ficaria com uma conta inutil e um e-mail queimado -
+o campo e UNIQUE global.
+
+**Conferido pelo tunel, ponta a ponta:** conta criada (201, perfil operador),
+token abre `/cameras`, e recusado com 403 em `/usuarios`, `/linhas` e em emitir
+novos convites.
+
+**O que isto NAO resolve.** Continua valendo a regra da ADR-007: trocar as
+senhas do seed antes de abrir o tunel, e fechar o tunel ao terminar. O convite
+protege quem entra por ele; nao protege a tela de login, que fica exposta
+enquanto o tunel estiver aberto.
+
+---
+
 ## Go/no-go CUDA (D+1)
 **Status:** pendente - depende do Dia 0 (Python do python.org + driver >= 560).
 

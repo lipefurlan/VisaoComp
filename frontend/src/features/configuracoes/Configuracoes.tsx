@@ -6,6 +6,7 @@ import { usarAuth } from "@/features/auth/estado";
 import { usarCameras, usarTestarCamera } from "@/features/inspecao/api";
 import { usarProjetos } from "@/features/imagens/api";
 
+import { PainelConviteAcesso } from "./ConviteAcesso";
 import { AbaProjeto } from "./Projeto";
 import {
   type Perfil,
@@ -28,6 +29,7 @@ import {
 
 const ABAS = [
   "Projeto e classes",
+  "Acesso da banca",
   "Câmeras",
   "Linhas",
   "Regras de saída",
@@ -66,6 +68,7 @@ export function Configuracoes() {
 
       <div className="mt-6 max-w-3xl">
         {aba === "Projeto e classes" && <AbaProjeto />}
+        {aba === "Acesso da banca" && <PainelConviteAcesso />}
         {aba === "Câmeras" && <AbaCameras />}
         {aba === "Linhas" && <AbaLinhas />}
         {aba === "Regras de saída" && <AbaRegras />}

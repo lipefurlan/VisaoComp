@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class LoginEntrada(BaseModel):
@@ -35,3 +35,23 @@ class LoginSaida(BaseModel):
     expira_em_horas: int
     usuario: UsuarioSaida
     licenca: LicencaSaida
+
+
+class ConviteAcessoSaida(BaseModel):
+    """Convite que deixa alguem criar a propria conta na empresa (ADR-011)."""
+
+    empresa_id: int
+    ticket: str
+    expira_em_s: int
+    perfil: str
+    caminho: str
+
+
+class RegistroEntrada(BaseModel):
+    convite: str
+    empresa_id: int
+    nome: str = Field(min_length=1, max_length=120)
+    # `str`, nao `EmailStr`: o dominio `.local` de rede interna e valido e o
+    # EmailStr recusa. A unicidade e do banco.
+    email: str = Field(min_length=3, max_length=160)
+    senha: str = Field(min_length=8, max_length=128)

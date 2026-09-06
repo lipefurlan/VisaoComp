@@ -12,6 +12,7 @@ from app.api import (
     arquivos,
     auth,
     configuracoes,
+    convites_acesso,
     dashboard,
     datasets,
     inspecoes,
@@ -59,6 +60,7 @@ app.include_router(inspecoes.roteador, prefix="/api")
 app.include_router(dashboard.roteador, prefix="/api")
 app.include_router(arquivos.roteador, prefix="/api")
 app.include_router(configuracoes.roteador, prefix="/api")
+app.include_router(convites_acesso.roteador, prefix="/api")
 app.include_router(upload.roteador, prefix="/api")
 
 # O build do React e servido pelo mesmo processo: mesma origem, sem CORS (§18).

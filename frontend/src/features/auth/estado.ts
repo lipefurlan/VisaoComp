@@ -20,7 +20,7 @@ export interface Licenca {
   em_carencia: boolean;
 }
 
-interface RespostaLogin {
+export interface RespostaLogin {
   access_token: string;
   token_type: string;
   expira_em_horas: number;
@@ -33,6 +33,9 @@ interface EstadoAuth {
   usuario: Usuario | null;
   licenca: Licenca | null;
   entrar: (email: string, senha: string) => Promise<void>;
+  /** Guarda uma sessao ja obtida - o cadastro por convite ja devolve o login,
+   *  e pedir a mesma senha de novo logo em seguida seria bobagem. */
+  entrarComToken: (r: RespostaLogin) => void;
   sair: () => void;
 }
 
@@ -50,6 +53,9 @@ export const usarAuth = create<EstadoAuth>()(
         });
         set({ token: r.access_token, usuario: r.usuario, licenca: r.licenca });
       },
+
+      entrarComToken: (r) =>
+        set({ token: r.access_token, usuario: r.usuario, licenca: r.licenca }),
 
       sair: () => set({ token: null, usuario: null, licenca: null }),
     }),

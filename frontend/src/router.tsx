@@ -2,6 +2,7 @@ import { createBrowserRouter } from "react-router-dom";
 
 import { EmBreve } from "@/components/EmBreve";
 import { Layout } from "@/components/Layout";
+import { Entrar } from "@/features/auth/Entrar";
 import { Celular } from "@/features/celular/Celular";
 import { Configuracoes } from "@/features/configuracoes/Configuracoes";
 import { Guia } from "@/features/imagens/Guia";
@@ -19,6 +20,8 @@ import { Ambiente } from "@/features/sistema/Ambiente";
 export const router = createBrowserRouter([
   // Sem o Layout: no celular a barra lateral so rouba tela (ADR-007).
   { path: "/celular", element: <Celular /> },
+  // Cadastro por convite: sem Layout, porque quem chega aqui ainda nao tem conta.
+  { path: "/entrar", element: <Entrar /> },
   {
     path: "/",
     element: <Layout />,
