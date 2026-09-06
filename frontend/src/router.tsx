@@ -3,6 +3,7 @@ import { createBrowserRouter } from "react-router-dom";
 import { EmBreve } from "@/components/EmBreve";
 import { Layout } from "@/components/Layout";
 import { Celular } from "@/features/celular/Celular";
+import { Configuracoes } from "@/features/configuracoes/Configuracoes";
 import { Guia } from "@/features/imagens/Guia";
 import { Dashboard } from "@/features/gestao/Dashboard";
 import { Historico } from "@/features/gestao/Historico";
@@ -14,10 +15,6 @@ import { Modelos } from "@/features/treino/Modelos";
 import { Playground } from "@/features/treino/Playground";
 import { Treinos } from "@/features/treino/Treinos";
 import { Ambiente } from "@/features/sistema/Ambiente";
-
-const PENDENTES = [
-  ["configuracoes", "Configurações", "F6", "Linhas, câmeras, regras de saída, usuários e licença."],
-] as const;
 
 export const router = createBrowserRouter([
   // Sem o Layout: no celular a barra lateral so rouba tela (ADR-007).
@@ -37,10 +34,7 @@ export const router = createBrowserRouter([
       { path: "datasets", element: <Datasets /> },
       { path: "treinos", element: <Treinos /> },
       { path: "modelos", element: <Modelos /> },
-      ...PENDENTES.map(([caminho, titulo, fase, descricao]) => ({
-        path: caminho,
-        element: <EmBreve titulo={titulo} fase={fase} descricao={descricao} />,
-      })),
+      { path: "configuracoes", element: <Configuracoes /> },
       {
         path: "*",
         element: (

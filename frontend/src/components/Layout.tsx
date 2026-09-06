@@ -38,7 +38,7 @@ const SECOES: Secao[] = [
   { para: "/modelos", rotulo: "Modelos", Icone: Camera },
   { para: "/playground", rotulo: "Playground", Icone: FlaskConical },
   { para: "/celular", rotulo: "Celular", Icone: Smartphone },
-  { para: "/configuracoes", rotulo: "Configurações", Icone: Settings, fase: "F6" },
+  { para: "/configuracoes", rotulo: "Configurações", Icone: Settings },
 ];
 
 export function Layout() {
