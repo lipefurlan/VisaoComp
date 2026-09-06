@@ -214,6 +214,11 @@ padding:.8rem 1rem;border-radius:4px;font-size:.9rem;margin:0 0 1rem}
 padding:.8rem 1rem;border-radius:4px;font-size:.9rem;margin:0 0 1rem}
 .barra{height:6px;background:var(--filete);border-radius:3px;overflow:hidden;margin-top:.25rem}
 .barra>div{height:100%;background:var(--alerta)}
+.tela{margin:0 0 1.5rem;border:1px solid var(--filete);border-radius:4px;overflow:hidden;
+background:var(--superficie)}
+.tela img{display:block;width:100%;height:auto;border-bottom:1px solid var(--filete)}
+.tela figcaption{padding:.7rem .9rem;font-size:.85rem;color:var(--tinta-fraca)}
+.tela figcaption b{color:var(--tinta)}
 .chip{display:inline-block;font-size:.75rem;padding:.15rem .5rem;border-radius:3px;
 border:1px solid var(--filete-forte);color:var(--tinta-fraca);margin:0 .3rem .3rem 0}
 footer{margin-top:4rem;padding-top:1.5rem;border-top:1px solid var(--filete);
@@ -265,8 +270,42 @@ def _linha_treino(t: dict) -> str:
     )
 
 
+TELAS = [
+    ("inspecao", "Inspeção ao vivo", "Contagem por peça, sinaleiro e o tempo de resposta medido."),
+    (
+        "dashboard",
+        "Dashboard",
+        "Taxa de não conformidade, Pareto por classe e latência contra a meta.",
+    ),
+    ("rotular", "Rotular", "Editor de caixas com atalhos de teclado e salvamento ao navegar."),
+    ("treinos", "Treinos", "Progresso por época e o comando yolo equivalente registrado."),
+    ("modelos", "Modelos", "Métricas por classe, com selo quando o número está contaminado."),
+    (
+        "configuracoes",
+        "Configurações",
+        "Projeto, classes, câmeras, linhas, regras, usuários e licença.",
+    ),
+]
+
+
+def _galeria() -> str:
+    """So entra tela cujo PNG existe: pagina prometendo imagem quebrada e pior
+    que pagina sem imagem."""
+    itens = []
+    for arq, titulo, texto in TELAS:
+        if not (SAIDA / "telas" / f"{arq}.png").exists():
+            continue
+        itens.append(
+            f'<figure class="tela"><img src="telas/{arq}.png" alt="Tela {esc(titulo)}" '
+            f'loading="lazy"><figcaption><b>{esc(titulo)}</b><br>{esc(texto)}</figcaption>'
+            f"</figure>"
+        )
+    return "".join(itens) or "<p>Capturas não geradas ainda.</p>"
+
+
 def vitrine(d: dict) -> str:
     p = d["projetos"]
+    galeria = _galeria()
     total_img = sum(x["imagens"] for x in p)
     total_cx = sum(x["caixas"] for x in p)
     dominios = ", ".join(x["nome"] for x in p) or "—"
@@ -291,6 +330,11 @@ peças, treina o modelo e inspeciona ao vivo — tudo pela tela, sem escrever c�
   <div class="cartao"><h3>Gestão</h3><p>Painel de não conformidade, histórico e exportação
   que abre no Excel.</p></div>
 </div>
+
+<h2>As telas</h2>
+<p>Capturas do sistema rodando, com os dados que estão no banco. Não são maquete:
+saem da instalação real a cada publicação.</p>
+{galeria}
 
 <h2>Não é um detector de uma coisa só</h2>
 <p>As classes são do projeto, definidas por quem usa. O mesmo sistema serve para achar

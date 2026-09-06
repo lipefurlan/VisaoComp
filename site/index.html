@@ -38,6 +38,11 @@ padding:.8rem 1rem;border-radius:4px;font-size:.9rem;margin:0 0 1rem}
 padding:.8rem 1rem;border-radius:4px;font-size:.9rem;margin:0 0 1rem}
 .barra{height:6px;background:var(--filete);border-radius:3px;overflow:hidden;margin-top:.25rem}
 .barra>div{height:100%;background:var(--alerta)}
+.tela{margin:0 0 1.5rem;border:1px solid var(--filete);border-radius:4px;overflow:hidden;
+background:var(--superficie)}
+.tela img{display:block;width:100%;height:auto;border-bottom:1px solid var(--filete)}
+.tela figcaption{padding:.7rem .9rem;font-size:.85rem;color:var(--tinta-fraca)}
+.tela figcaption b{color:var(--tinta)}
 .chip{display:inline-block;font-size:.75rem;padding:.15rem .5rem;border-radius:3px;
 border:1px solid var(--filete-forte);color:var(--tinta-fraca);margin:0 .3rem .3rem 0}
 footer{margin-top:4rem;padding-top:1.5rem;border-top:1px solid var(--filete);
@@ -70,6 +75,11 @@ peças, treina o modelo e inspeciona ao vivo — tudo pela tela, sem escrever c�
   que abre no Excel.</p></div>
 </div>
 
+<h2>As telas</h2>
+<p>Capturas do sistema rodando, com os dados que estão no banco. Não são maquete:
+saem da instalação real a cada publicação.</p>
+<figure class="tela"><img src="telas/inspecao.png" alt="Tela Inspeção ao vivo" loading="lazy"><figcaption><b>Inspeção ao vivo</b><br>Contagem por peça, sinaleiro e o tempo de resposta medido.</figcaption></figure><figure class="tela"><img src="telas/dashboard.png" alt="Tela Dashboard" loading="lazy"><figcaption><b>Dashboard</b><br>Taxa de não conformidade, Pareto por classe e latência contra a meta.</figcaption></figure><figure class="tela"><img src="telas/rotular.png" alt="Tela Rotular" loading="lazy"><figcaption><b>Rotular</b><br>Editor de caixas com atalhos de teclado e salvamento ao navegar.</figcaption></figure><figure class="tela"><img src="telas/treinos.png" alt="Tela Treinos" loading="lazy"><figcaption><b>Treinos</b><br>Progresso por época e o comando yolo equivalente registrado.</figcaption></figure><figure class="tela"><img src="telas/modelos.png" alt="Tela Modelos" loading="lazy"><figcaption><b>Modelos</b><br>Métricas por classe, com selo quando o número está contaminado.</figcaption></figure><figure class="tela"><img src="telas/configuracoes.png" alt="Tela Configurações" loading="lazy"><figcaption><b>Configurações</b><br>Projeto, classes, câmeras, linhas, regras, usuários e licença.</figcaption></figure>
+
 <h2>Não é um detector de uma coisa só</h2>
 <p>As classes são do projeto, definidas por quem usa. O mesmo sistema serve para achar
 defeito numa peça, separar variedades de um produto ou reconhecer um objeto diferente —
@@ -94,7 +104,7 @@ Números completos em <a href="resultados/">resultados</a>.
 </div>
 
 <footer>
-Gerado em 06/09/2026 às 12:13. Esta página é uma fotografia dos dados —
+Gerado em 06/09/2026 às 12:20. Esta página é uma fotografia dos dados —
 ela não consulta o sistema ao vivo.<br>
 Código aberto em <a href="https://github.com/lipefurlan/VisaoComp">github.com/lipefurlan/VisaoComp</a>.
 </footer></div></body></html>
