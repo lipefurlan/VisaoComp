@@ -499,6 +499,37 @@ def _tunel_do_argv() -> str:
     return url
 
 
+def _escrever_redirects(tunel: str) -> None:
+    """Liga ou desliga o encaminhamento do dominio para a plataforma.
+
+    COM tunel: quem abre `detecta.felipefurlan.com.br` cai na plataforma, com o
+    menu e tudo. A vitrine continua alcancavel em `/sobre`.
+
+    SEM tunel: nao ha regra, e o dominio mostra a vitrine. E isso que evita o
+    endereco do TCC dar erro nos 99% do tempo em que a maquina esta desligada.
+
+    E redirecionamento (302), nao proxy. A diferenca importa: no proxy a Netlify
+    fica no meio e corta a resposta em 26 s, o que mataria o video da inspecao e
+    o HUD por SSE. No redirecionamento o navegador passa a falar direto com o
+    tunel, e a Netlify sai do caminho.
+
+    302 e nao 301: o 301 fica gravado no navegador e continuaria mandando para
+    um tunel morto depois que ele fechasse.
+    """
+    arquivo = SAIDA / "_redirects"
+    if not tunel:
+        arquivo.unlink(missing_ok=True)
+        return
+    regras = [
+        "# Gerado por scripts/publicar_site.py --tunel. Nao editar a mao.",
+        "/sobre    /index.html      200",
+        f"/         {tunel}/         302!",
+        f"/app/*    {tunel}/:splat   302!",
+        "",
+    ]
+    arquivo.write_text("\n".join(regras), encoding="utf-8")
+
+
 def main() -> None:
     incluir_demo = "--incluir-demo" in sys.argv
     tunel = _tunel_do_argv()
@@ -519,6 +550,8 @@ def main() -> None:
     (SAIDA / "resultados" / "dados.json").write_text(
         json.dumps(dados, ensure_ascii=False, indent=1, default=str), encoding="utf-8"
     )
+
+    _escrever_redirects(dados.get("tunel", ""))
 
     print(f"site gerado em {SAIDA}")
     print(f"  projetos: {len(dados['projetos'])} | sessoes: {dados['inspecao']['sessoes']}")

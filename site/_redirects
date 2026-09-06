@@ -1,0 +1,4 @@
+# Gerado por scripts/publicar_site.py --tunel. Nao editar a mao.
+/sobre    /index.html      200
+/         https://madonna-rep-tall-collecting.trycloudflare.com/         302!
+/app/*    https://madonna-rep-tall-collecting.trycloudflare.com/:splat   302!
