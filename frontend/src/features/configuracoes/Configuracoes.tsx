@@ -6,6 +6,7 @@ import { usarAuth } from "@/features/auth/estado";
 import { usarCameras, usarTestarCamera } from "@/features/inspecao/api";
 import { usarProjetos } from "@/features/imagens/api";
 
+import { AbaProjeto } from "./Projeto";
 import {
   type Perfil,
   usarAtualizarCamera,
@@ -25,18 +26,27 @@ import {
   usarUsuarios,
 } from "./api";
 
-const ABAS = ["Câmeras", "Linhas", "Regras de saída", "Usuários", "Licença"] as const;
+const ABAS = [
+  "Projeto e classes",
+  "Câmeras",
+  "Linhas",
+  "Regras de saída",
+  "Usuários",
+  "Licença",
+] as const;
 type Aba = (typeof ABAS)[number];
 
 export function Configuracoes() {
-  const [aba, setAba] = useState<Aba>("Câmeras");
+  // Projeto vem primeiro porque e o unico que precisa existir antes de tudo:
+  // sem projeto nao ha imagem, classe, dataset nem modelo.
+  const [aba, setAba] = useState<Aba>("Projeto e classes");
   const perfil = usarAuth((e) => e.usuario?.perfil);
   const visiveis = ABAS.filter((a) => a !== "Usuários" || perfil === "admin");
 
   return (
     <Pagina
       titulo="Configurações"
-      descricao="Câmeras, linhas, regras de saída, usuários e licença."
+      descricao="Projeto, classes, câmeras, linhas, regras de saída, usuários e licença."
     >
       <div className="mt-6 flex flex-wrap gap-1 border-b border-filete">
         {visiveis.map((a) => (
@@ -55,6 +65,7 @@ export function Configuracoes() {
       </div>
 
       <div className="mt-6 max-w-3xl">
+        {aba === "Projeto e classes" && <AbaProjeto />}
         {aba === "Câmeras" && <AbaCameras />}
         {aba === "Linhas" && <AbaLinhas />}
         {aba === "Regras de saída" && <AbaRegras />}
