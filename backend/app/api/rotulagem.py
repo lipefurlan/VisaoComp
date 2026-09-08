@@ -53,10 +53,12 @@ def criar_classe(
     if any(c.nome.lower() == dados.nome.lower() for c in projeto.classes):
         raise HTTPException(status.HTTP_409_CONFLICT, f"Ja existe a classe '{dados.nome}'")
 
-    proximo = (
-        sessao.scalar(select(func.max(Classe.class_id)).where(Classe.projeto_id == projeto.id))
-        or -1
-    ) + 1
+    # `is None`, nunca `or`: o primeiro `class_id` e ZERO, e em Python
+    # `0 or -1` devolve -1 porque zero e falso. Com isso a SEGUNDA classe de
+    # qualquer projeto recalculava class_id=0 e batia na primeira -
+    # `UNIQUE(projeto_id, class_id)` recusava e a tela mostrava 500.
+    maior = sessao.scalar(select(func.max(Classe.class_id)).where(Classe.projeto_id == projeto.id))
+    proximo = 0 if maior is None else maior + 1
     classe = Classe(
         projeto_id=projeto.id,
         class_id=proximo,

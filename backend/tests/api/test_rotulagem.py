@@ -41,6 +41,33 @@ class TestClasses:
         assert r.json()["class_id"] == 2
         assert r.json()["eh_defeito"] is True
 
+    def test_projeto_vazio_numera_do_zero_e_a_segunda_classe_entra(self, cliente, autenticado):
+        """Projeto criado na tela, sem import: 0, depois 1.
+
+        A segunda classe e o caso que quebrava. Todo teste de numeracao ate
+        aqui partia de um projeto ja importado, com class_id 0 e 1 na base;
+        num projeto novo o maior class_id existente e ZERO, e `max(...) or -1`
+        devolvia -1 porque zero e falso. A segunda classe renascia como 0 e
+        batia no UNIQUE(projeto_id, class_id) - 500 na cara de quem cadastrava.
+        """
+        cabecalho = autenticado()
+        projeto = cliente.post("/api/projetos", json={"nome": "Pessoas"}, headers=cabecalho).json()
+
+        criadas = [
+            cliente.post(
+                f"/api/projetos/{projeto['id']}/classes",
+                json={"nome": nome, "eh_defeito": False},
+                headers=cabecalho,
+            )
+            for nome in ("Palorca", "Furlan")
+        ]
+
+        assert [r.status_code for r in criadas] == [201, 201]
+        assert [r.json()["class_id"] for r in criadas] == [0, 1]
+        # E as duas continuam la: nao houve troca silenciosa de uma pela outra.
+        detalhe = cliente.get(f"/api/projetos/{projeto['id']}", headers=cabecalho).json()
+        assert [c["nome"] for c in detalhe["classes"]] == ["Palorca", "Furlan"]
+
     def test_nome_repetido_e_409(self, cliente, projeto_rotulado):
         projeto, _, cabecalho = projeto_rotulado
 
