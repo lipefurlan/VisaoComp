@@ -52,6 +52,10 @@ class ContextoConvite(BaseModel):
     modelo: str | None
     modelo_versao: int | None
     classes: list[ClasseDoConvite]
+    # Confianca minima do projeto. A tela do celular usava 0,35 fixo - um chute
+    # meu, e MENOR que o proprio ajuste do projeto, o que fazia aparecer caixa
+    # que o resto do sistema ja descartaria.
+    conf_padrao: float
     # Vitrine publica do projeto, se configurada. A tela do celular usa como
     # caminho de volta: sem menu e sem login, sair de la e um beco sem saida.
     site_publico: str | None = None

@@ -157,6 +157,7 @@ def contexto_do_convite(
             ClasseDoConvite(nome=c.nome, cor=c.cor, eh_defeito=c.eh_defeito)
             for c in projeto.classes
         ],
+        conf_padrao=projeto.conf_padrao,
         site_publico=obter_config().SITE_PUBLICO or None,
     )
 

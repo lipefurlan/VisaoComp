@@ -73,13 +73,15 @@ def test_contexto_nao_vaza_numero_nenhum_da_base(cliente, projeto):
 
     # Conjunto EXATO, de proposito: se alguem acrescentar um campo ao contexto,
     # este teste quebra e obriga a decidir se aquele dado pode mesmo sair sem
-    # login. `site_publico` passou por aqui e e um endereco, nao um dado da base.
+    # login. Ja passaram por aqui `site_publico` (um endereco) e `conf_padrao`
+    # (um ajuste) - nenhum dos dois diz nada sobre o acervo, que e o criterio.
     assert set(corpo) == {
         "projeto_id",
         "projeto_nome",
         "modelo",
         "modelo_versao",
         "classes",
+        "conf_padrao",
         "site_publico",
     }
 

@@ -30,6 +30,7 @@ interface ContextoConvite {
   modelo: string | null;
   modelo_versao: number | null;
   classes: ClasseDoConvite[];
+  conf_padrao: number;
   site_publico: string | null;
 }
 
@@ -100,6 +101,12 @@ export function Celular() {
   // Tempo real de um ciclo completo: captura, envio, modelo e volta. É o
   // número honesto para mostrar na tela — não o do modelo isolado.
   const [cadencia, setCadencia] = useState<number | null>(null);
+  // Confiança mínima. Abaixo dela a caixa nem é desenhada.
+  //
+  // Estava fixa em 0,35 — chute meu, e MENOR que o `conf_padrao` do projeto,
+  // que é 0,5. Por isso apareciam caixas que o resto do sistema já descartaria:
+  // o azul de um notebook virava "GEL Z2" com 43%.
+  const [conf, setConf] = useState(0.7);
 
   const seguro = window.isSecureContext;
 
@@ -121,7 +128,12 @@ export function Celular() {
         `?convite=${encodeURIComponent(CONVITE.ticket)}`,
     )
       .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
-      .then(setContexto)
+      .then((c: ContextoConvite) => {
+        setContexto(c);
+        // O ajuste do projeto vira o piso, nunca o teto: se ele for mais
+        // exigente que o padrão da tela, manda ele.
+        setConf((atual) => Math.max(atual, c.conf_padrao));
+      })
       .catch((status) =>
         setErro(
           status === 401
@@ -201,7 +213,7 @@ export function Celular() {
                 ? `&convite=${encodeURIComponent(CONVITE.ticket)}`
                 : "";
               const resposta = await fetch(
-                `/api/projetos/${projetoId}/playground?conf=0.35${credencial}`,
+                `/api/projetos/${projetoId}/playground?conf=${conf}${credencial}`,
                 {
                   method: "POST",
                   body: corpo,
@@ -241,11 +253,14 @@ export function Celular() {
     return () => {
       vivo = false;
     };
-  }, [ligada, projetoId, parar]);
+  }, [ligada, projetoId, conf, parar]);
 
   const classes = CONVITE ? contexto?.classes : projeto?.classes;
   const cor = (nome: string) => classes?.find((c) => c.nome === nome)?.cor ?? "#888888";
-  const temNC = predicao?.deteccoes.some((d) => d.eh_defeito) ?? false;
+  // Filtra tambem no cliente: o quadro em voo quando o limite mudou chega
+  // com o valor antigo, e a troca pareceria nao ter funcionado.
+  const visiveis = (predicao?.deteccoes ?? []).filter((d) => d.conf >= conf);
+  const temNC = visiveis.some((d) => d.eh_defeito);
 
   return (
     <div className="min-h-dvh bg-canvas px-4 py-6">
@@ -296,7 +311,7 @@ export function Celular() {
               className="pointer-events-none absolute inset-0 h-full w-full"
               aria-hidden
             >
-              {predicao.deteccoes.map((d, n) => (
+              {visiveis.map((d, n) => (
                 <g key={n}>
                   <rect
                     x={d.x1}
@@ -322,6 +337,25 @@ export function Celular() {
           )}
         </div>
         <canvas ref={refCanvas} className="hidden" />
+
+        {/* Confiança mínima. Botões e não deslizador: no celular, com o dedo,
+            acertar um valor arrastando é pior que tocar num de três. */}
+        <div className="mt-4 flex flex-wrap items-center gap-2">
+          <span className="text-[11px] text-tinta-tenue">Mostrar acima de</span>
+          {[0.5, 0.7, 0.9].map((v) => (
+            <button
+              key={v}
+              onClick={() => setConf(v)}
+              className={`rounded border px-2.5 py-1 text-xs ${
+                Math.abs(conf - v) < 0.01
+                  ? "border-acento-borda bg-acento-leve text-acento"
+                  : "border-filete-forte text-tinta-fraca"
+              }`}
+            >
+              {Math.round(v * 100)}%
+            </button>
+          ))}
+        </div>
 
         <div className="mt-4 flex gap-2">
           {!ligada ? (
@@ -354,9 +388,9 @@ export function Celular() {
           <div className="mt-4 rounded border border-filete bg-superficie p-3">
             <div className="flex items-baseline justify-between">
               <p className="text-2xl font-medium text-tinta">
-                {predicao.deteccoes.length}
+                {visiveis.length}
                 <span className="ml-1.5 text-xs font-normal text-tinta-fraca">
-                  {predicao.deteccoes.length === 1 ? "detecção" : "detecções"}
+                  {visiveis.length === 1 ? "detecção" : "detecções"}
                 </span>
               </p>
               <p className="font-mono text-xs text-tinta-tenue">
@@ -372,7 +406,7 @@ export function Celular() {
             )}
 
             <ul className="mt-2 space-y-1">
-              {predicao.deteccoes.map((d, n) => (
+              {visiveis.map((d, n) => (
                 <li key={n} className="flex items-center gap-2 text-xs">
                   <span
                     className="h-2.5 w-2.5 shrink-0 rounded"
