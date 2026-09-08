@@ -5,6 +5,7 @@ import { ErroApi } from "@/api/client";
 import { Alerta, Cartao, Pagina, Rotulo, Vazio, pct } from "@/components/ui";
 import { PainelConvite } from "@/features/celular/Convite";
 import { usarProjeto, usarProjetos } from "@/features/imagens/api";
+import { usarProjetoAtivo } from "@/features/imagens/selecao";
 
 interface Deteccao {
   classe: string;
@@ -29,7 +30,7 @@ interface Predicao {
 
 export function Playground() {
   const { data: projetos } = usarProjetos();
-  const projetoId = projetos?.[0]?.id;
+  const projetoId = usarProjetoAtivo();
   const { data: projeto } = usarProjeto(projetoId);
 
   const [conf, setConf] = useState(0.25);

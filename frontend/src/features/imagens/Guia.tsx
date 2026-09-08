@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { api } from "@/api/client";
 import { Cartao, Pagina, Rotulo, Vazio } from "@/components/ui";
 import { usarProjetos } from "@/features/imagens/api";
+import { usarProjetoAtivo } from "@/features/imagens/selecao";
 
 interface Meta {
   chave: string;
@@ -74,7 +75,7 @@ const O_QUE_EVITAR = [
 
 export function Guia() {
   const { data: projetos } = usarProjetos();
-  const projetoId = projetos?.[0]?.id;
+  const projetoId = usarProjetoAtivo();
   const { data: resumo } = useQuery({
     queryKey: ["resumo", projetoId],
     queryFn: () => api<Resumo>(`/projetos/${projetoId}/resumo`),

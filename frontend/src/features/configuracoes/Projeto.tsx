@@ -5,6 +5,7 @@ import { ErroApi } from "@/api/client";
 import { api } from "@/api/client";
 import { Alerta, Botao, Cartao, Rotulo, Vazio } from "@/components/ui";
 import { type Classe, type Projeto, usarProjeto, usarProjetos } from "@/features/imagens/api";
+import { usarProjetoAtivo } from "@/features/imagens/selecao";
 
 const CAMPO = "w-full rounded border border-filete-forte bg-superficie-2 px-2.5 py-1.5 text-sm";
 
@@ -68,7 +69,7 @@ interface Resumo {
  */
 export function AbaProjeto() {
   const { data: projetos } = usarProjetos();
-  const projetoId = projetos?.[0]?.id;
+  const projetoId = usarProjetoAtivo();
   const { data: projeto } = usarProjeto(projetoId);
   const { data: resumo } = useQuery({
     queryKey: ["resumo", projetoId],

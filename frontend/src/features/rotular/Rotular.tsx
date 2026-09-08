@@ -5,10 +5,11 @@ import { Alerta, Pagina, Vazio } from "@/components/ui";
 import { urlArquivo, usarImagens, usarProjeto, usarProjetos } from "@/features/imagens/api";
 import { Editor, type Caixa } from "@/features/rotular/Editor";
 import { usarAnotacoes, usarSalvarAnotacoes } from "@/features/rotular/api";
+import { usarProjetoAtivo } from "@/features/imagens/selecao";
 
 export function Rotular() {
   const { data: projetos } = usarProjetos();
-  const projetoId = projetos?.[0]?.id;
+  const projetoId = usarProjetoAtivo();
   const { data: projeto } = usarProjeto(projetoId);
   const { data: pagina } = usarImagens(projetoId, { pagina: 1 });
 

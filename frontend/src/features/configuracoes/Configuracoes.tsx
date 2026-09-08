@@ -4,7 +4,6 @@ import { ErroApi } from "@/api/client";
 import { Alerta, Botao, Cartao, Pagina, Rotulo, Vazio } from "@/components/ui";
 import { usarAuth } from "@/features/auth/estado";
 import { usarCameras, usarTestarCamera } from "@/features/inspecao/api";
-import { usarProjetos } from "@/features/imagens/api";
 
 import { PainelConviteAcesso } from "./ConviteAcesso";
 import { AbaProjeto } from "./Projeto";
@@ -26,6 +25,7 @@ import {
   usarTestarRegra,
   usarUsuarios,
 } from "./api";
+import { usarProjetoAtivo } from "@/features/imagens/selecao";
 
 const ABAS = [
   "Projeto e classes",
@@ -109,8 +109,7 @@ function Campo({
 // ---------------------------------------------------------------- câmeras
 
 function AbaCameras() {
-  const { data: projetos } = usarProjetos();
-  const projetoId = projetos?.[0]?.id;
+  const projetoId = usarProjetoAtivo();
   const { data: cameras } = usarCameras();
   const { data: linhas } = usarLinhas();
   const criar = usarCriarCamera(projetoId);
@@ -365,8 +364,7 @@ function AbaLinhas() {
 // ---------------------------------------------------------------- regras
 
 function AbaRegras() {
-  const { data: projetos } = usarProjetos();
-  const projetoId = projetos?.[0]?.id;
+  const projetoId = usarProjetoAtivo();
   const { data: regras } = usarRegras(projetoId);
   const atualizar = usarAtualizarRegra();
   const testar = usarTestarRegra();

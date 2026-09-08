@@ -15,10 +15,11 @@ import {
   usarPromover,
   usarTreinos,
 } from "@/features/treino/api";
+import { usarProjetoAtivo } from "@/features/imagens/selecao";
 
 export function Modelos() {
   const { data: projetos } = usarProjetos();
-  const projetoId = projetos?.[0]?.id;
+  const projetoId = usarProjetoAtivo();
   const { data: modelos, isPending } = usarModelos(projetoId);
   const { data: treinos } = usarTreinos(projetoId);
   const { data: datasets } = usarDatasets(projetoId);

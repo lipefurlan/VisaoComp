@@ -14,6 +14,7 @@ import {
   usarPresets,
   usarTreinos,
 } from "@/features/treino/api";
+import { usarProjetoAtivo } from "@/features/imagens/selecao";
 
 const ROTULO_STATUS: Record<StatusTreino, string> = {
   na_fila: "na fila",
@@ -26,7 +27,7 @@ const ROTULO_STATUS: Record<StatusTreino, string> = {
 
 export function Treinos() {
   const { data: projetos } = usarProjetos();
-  const projetoId = projetos?.[0]?.id;
+  const projetoId = usarProjetoAtivo();
   const { data: datasets } = usarDatasets(projetoId);
   const { data: presets } = usarPresets(projetoId);
   const { data: treinos, isPending } = usarTreinos(projetoId);

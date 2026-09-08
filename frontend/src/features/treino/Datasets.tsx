@@ -9,6 +9,7 @@ import {
   usarDatasets,
   usarPrevia,
 } from "@/features/treino/api";
+import { usarProjetoAtivo } from "@/features/imagens/selecao";
 
 const PADRAO: SplitEntrada = {
   modo: "por_sessao",
@@ -19,7 +20,7 @@ const PADRAO: SplitEntrada = {
 
 export function Datasets() {
   const { data: projetos } = usarProjetos();
-  const projetoId = projetos?.[0]?.id;
+  const projetoId = usarProjetoAtivo();
   const { data: datasets, isPending } = usarDatasets(projetoId);
   const [config, setConfig] = useState<SplitEntrada>(PADRAO);
   const previa = usarPrevia(projetoId);

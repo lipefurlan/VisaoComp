@@ -11,6 +11,7 @@ import {
   usarProjetos,
   usarSessoes,
 } from "@/features/imagens/api";
+import { usarProjetoAtivo } from "@/features/imagens/selecao";
 
 const ROTULO_STATUS: Record<StatusImagem, string> = {
   sem_rotulo: "sem rótulo",
@@ -20,8 +21,11 @@ const ROTULO_STATUS: Record<StatusImagem, string> = {
 
 export function Imagens() {
   const { data: projetos, isPending: carregandoProjetos } = usarProjetos();
+  // O hook vem SEMPRE, nunca dentro de `??`: `a ?? b()` so avalia `b()` quando
+  // `a` e nulo, e chamada condicional de hook quebra a ordem deles no React.
+  const padrao = usarProjetoAtivo();
   const [projetoId, setProjetoId] = useState<number>();
-  const idAtivo = projetoId ?? projetos?.[0]?.id;
+  const idAtivo = projetoId ?? padrao;
 
   const { data: projeto } = usarProjeto(idAtivo);
   const { data: sessoes } = usarSessoes(idAtivo);

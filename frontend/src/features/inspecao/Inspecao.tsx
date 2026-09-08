@@ -16,11 +16,12 @@ import {
   usarTestarRegra,
   usarTicketStream,
 } from "@/features/inspecao/api";
+import { usarProjetoAtivo } from "@/features/imagens/selecao";
 
 export function Inspecao() {
   const { data: projetos } = usarProjetos();
   const [projetoId, setProjetoId] = useState<number>();
-  const idAtivo = projetoId ?? projetos?.[0]?.id;
+  const idAtivo = projetoId ?? usarProjetoAtivo();
   const { data: projeto } = usarProjeto(idAtivo);
   const { data: cameras } = usarCameras();
   const { data: inspecao } = usarInspecaoAtiva();

@@ -17,6 +17,8 @@ import { NavLink, Outlet } from "react-router-dom";
 
 import { Marca } from "@/components/Marca";
 import { usarAuth } from "@/features/auth/estado";
+import { usarProjetos } from "@/features/imagens/api";
+import { usarProjetoAtivo, usarSelecao } from "@/features/imagens/selecao";
 
 interface Secao {
   para: string;
@@ -45,6 +47,9 @@ export function Layout() {
   const usuario = usarAuth((e) => e.usuario);
   const licenca = usarAuth((e) => e.licenca);
   const sair = usarAuth((e) => e.sair);
+  const { data: projetos } = usarProjetos();
+  const projetoAtivo = usarProjetoAtivo();
+  const escolher = usarSelecao((e) => e.escolher);
 
   return (
     <div className="flex min-h-dvh">
@@ -52,6 +57,30 @@ export function Layout() {
         <div className="border-b border-filete px-4 py-4">
           <Marca />
         </div>
+
+        {/* Seletor de projeto. Fica no menu, e nao em cada tela, porque a
+            escolha vale para o app inteiro: trocar aqui muda o que Inspecao,
+            Playground, Modelos e Rotular mostram. Some com um projeto so. */}
+        {projetos && projetos.length > 1 && (
+          <div className="border-b border-filete px-3 py-3">
+            <label className="block">
+              <span className="text-[11px] uppercase tracking-wide text-tinta-tenue">
+                Projeto
+              </span>
+              <select
+                value={projetoAtivo ?? ""}
+                onChange={(e) => escolher(Number(e.target.value))}
+                className="mt-1 w-full rounded border border-filete-forte bg-superficie-2 px-2 py-1.5 text-sm"
+              >
+                {projetos.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.nome}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+        )}
 
         <nav className="flex-1 space-y-0.5 p-2">
           <ItemNav para="/" rotulo="Ambiente" Icone={Cpu} fim />
