@@ -1,5 +1,5 @@
 {
- "gerado_em": "2026-09-08 10:26:00.158231-03:00",
+ "gerado_em": "2026-09-08 19:19:04.361303-03:00",
  "incluir_demo": false,
  "projetos": [
   {
@@ -21,9 +21,9 @@
    "sessoes_captura": 5,
    "cenas": 1,
    "eventos_por_classe": {
-    "GEL GU": 6,
-    "LIQUIDZ TANGERINA": 11,
-    "GEL DECATHLON CARAMELO": 3,
+    "GEL GU": 10,
+    "LIQUIDZ TANGERINA": 12,
+    "GEL DECATHLON CARAMELO": 4,
     "GEL Z2": 7,
     "GEL DECATHLON LIMAO": 16,
     "LIQUIDZ LIMAO": 7
@@ -68,9 +68,9 @@
    "sessoes_captura": 0,
    "cenas": 0,
    "eventos_por_classe": {
-    "GEL GU": 6,
-    "LIQUIDZ TANGERINA": 11,
-    "GEL DECATHLON CARAMELO": 3,
+    "GEL GU": 10,
+    "LIQUIDZ TANGERINA": 12,
+    "GEL DECATHLON CARAMELO": 4,
     "GEL Z2": 7,
     "GEL DECATHLON LIMAO": 16,
     "LIQUIDZ LIMAO": 7
@@ -78,19 +78,19 @@
   }
  ],
  "inspecao": {
-  "sessoes": 5,
-  "pecas": 60,
-  "nc": 16,
-  "taxa_nc": 26.67,
+  "sessoes": 7,
+  "pecas": 66,
+  "nc": 21,
+  "taxa_nc": 31.82,
   "indeterminadas": 10,
-  "sinais": 28,
+  "sinais": 38,
   "sinais_falhos": 0,
-  "latencia_p95_pior": 4417.8,
-  "fps_min": 10.8,
+  "latencia_p95_pior": 5662.1,
+  "fps_min": 7.7,
   "pareto": {
+   "GEL GU": 10,
    "LIQUIDZ LIMAO": 7,
-   "GEL GU": 6,
-   "GEL DECATHLON CARAMELO": 3
+   "GEL DECATHLON CARAMELO": 4
   }
  },
  "modelos": [
@@ -134,5 +134,5 @@
    ]
   }
  ],
- "tunel": "https://contracts-comparison-europe-diego.trycloudflare.com"
+ "tunel": "https://officer-correction-element-bacon.trycloudflare.com"
 }
