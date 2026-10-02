@@ -39,6 +39,12 @@ class Config(BaseSettings):
     BIND_HOST: str = "127.0.0.1"
     ACCESS_TOKEN_HOURS: int = 8
 
+    # Senhas dos usuarios demo criados pelo seed. O repositorio e publico, entao
+    # nenhuma senha fica no codigo: vazio = o seed sorteia uma e imprime uma vez.
+    SENHA_DEMO_ADMIN: str = ""
+    SENHA_DEMO_SUPERVISOR: str = ""
+    SENHA_DEMO_OPERADOR: str = ""
+
     # Pagina publica do projeto (a vitrine estatica). A tela do celular oferece
     # um caminho de volta para ca depois da demonstracao - sem isso o professor
     # fica preso numa tela sem saida, porque `/celular` nao tem menu.

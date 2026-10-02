@@ -54,8 +54,12 @@ passa a ter a saída para a vitrine.
 
 ### 2.1 Trocar as senhas do seed
 
-Enquanto o túnel está aberto, **a tela de login está na internet**. `admin123`
-não é senha.
+Enquanto o túnel está aberto, **a tela de login está na internet**.
+
+O seed não tem mais senha fixa no código: ele lê `SENHA_DEMO_ADMIN`,
+`SENHA_DEMO_SUPERVISOR` e `SENHA_DEMO_OPERADOR` do `.env` ou, se estiverem
+vazias, sorteia uma senha forte e mostra no terminal uma única vez. Se o banco foi
+criado antes dessa mudança, ele ainda pode ter as senhas antigas do seed — troque:
 
 Na plataforma: **Configurações → Usuários**, clique no seu usuário e troque a
 senha. Faça o mesmo com `supervisor@demo.com.br` e `operador@demo.com.br`, ou

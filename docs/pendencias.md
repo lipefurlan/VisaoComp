@@ -69,12 +69,11 @@ visita que um app que só abre quando você está em casa.
 | 2 | Conectar o repositório na Netlify | você — não me passe segredo nenhum; conectando o GitHub, ela publica sozinha |
 | 3 | Adicionar `detecta` como alias de domínio no site | você, no painel |
 | 4 | Preencher `SITE_PUBLICO` no `.env` para o botão de volta do celular funcionar | eu |
-| 5 | **Trocar as senhas do seed** | você, antes de qualquer túnel |
+| ~~5~~ | ~~Trocar as senhas do seed~~ — **feito**: o seed não tem mais senha no código (lê `SENHA_DEMO_*` do `.env` ou sorteia) | — |
 | 6 | Instalar o `cloudflared` na máquina e ensaiar a abertura do túnel | eu preparo, você roda |
 
-> **O passo 5 não é burocracia.** Enquanto o túnel está aberto, a tela de login
-> está na internet, e `admin123` não é senha. Ela vale para a demonstração
-> local; para um endereço público, não.
+> **Por que o passo 5 importava:** enquanto o túnel está aberto, a tela de login
+> está na internet, e uma senha escrita num repositório público não é senha.
 
 ---
 

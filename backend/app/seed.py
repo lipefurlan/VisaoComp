@@ -7,6 +7,8 @@ python -m app.seed --demo --licenca ../.keys/demo.lic
 from __future__ import annotations
 
 import argparse
+import secrets
+import string
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -14,6 +16,7 @@ import jwt
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.config import obter_config
 from app.core.security import gerar_hash_senha
 from app.db import SessionLocal
 from app.models.base import agora_utc
@@ -22,10 +25,19 @@ from app.models.licenca import Licenca
 from app.models.linha import Linha
 from app.models.usuario import Perfil, Usuario
 
+# So letras e digitos: a senha sorteada e lida no terminal e digitada no celular.
+ALFANUMERICO = string.ascii_letters + string.digits
+
+# Sem senha no codigo: cada uma vem do .env (SENHA_DEMO_*) ou e sorteada na hora.
 USUARIOS_DEMO = [
-    ("Administrador", "admin@demo.com.br", "admin123", Perfil.admin),
-    ("Supervisor de Qualidade", "supervisor@demo.com.br", "supervisor123", Perfil.supervisor),
-    ("Operador de Linha", "operador@demo.com.br", "operador123", Perfil.operador),
+    ("Administrador", "admin@demo.com.br", Perfil.admin, "SENHA_DEMO_ADMIN"),
+    (
+        "Supervisor de Qualidade",
+        "supervisor@demo.com.br",
+        Perfil.supervisor,
+        "SENHA_DEMO_SUPERVISOR",
+    ),
+    ("Operador de Linha", "operador@demo.com.br", Perfil.operador, "SENHA_DEMO_OPERADOR"),
 ]
 
 TURNOS_PADRAO = [
@@ -46,9 +58,16 @@ def semear_empresa(sessao: Session) -> Empresa:
 
 
 def semear_usuarios(sessao: Session, empresa: Empresa) -> None:
-    for nome, email, senha, perfil in USUARIOS_DEMO:
+    cfg = obter_config()
+    for nome, email, perfil, campo in USUARIOS_DEMO:
         if sessao.scalars(select(Usuario).where(Usuario.email == email)).first():
             continue
+        senha = getattr(cfg, campo)
+        if senha:
+            aviso = f"senha do .env ({campo})"
+        else:
+            senha = "".join(secrets.choice(ALFANUMERICO) for _ in range(12))
+            aviso = f"senha sorteada: {senha} - anote, ela nao aparece de novo"
         sessao.add(
             Usuario(
                 empresa_id=empresa.id,
@@ -58,7 +77,7 @@ def semear_usuarios(sessao: Session, empresa: Empresa) -> None:
                 perfil=perfil,
             )
         )
-        print(f"  + usuario {email} (senha: {senha})")
+        print(f"  + usuario {email} ({aviso})")
 
 
 def semear_linha(sessao: Session, empresa: Empresa) -> None:
