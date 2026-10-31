@@ -36,7 +36,8 @@ export function Treinos() {
 
   const [datasetId, setDatasetId] = useState<number>();
   const [preset, setPreset] = useState("rapido");
-  const [seed, setSeed] = useState(0);
+  // Seed fixa: o campo saiu da tela, e 0 mantem o treino reproduzivel.
+  const seed = 0;
 
   const alvo = datasetId ?? datasets?.[0]?.id;
   const escolhido = presets?.find((p) => p.chave === preset);
@@ -76,17 +77,6 @@ export function Treinos() {
                       </option>
                     ))}
                   </select>
-                </label>
-                <label className="text-xs text-tinta-tenue">
-                  Seed
-                  <input
-                    type="number"
-                    value={seed}
-                    min={0}
-                    max={999}
-                    onChange={(e) => setSeed(Number(e.target.value))}
-                    className="mt-1 block w-20 rounded border border-filete-forte bg-superficie-2 px-2.5 py-1.5 font-mono text-sm text-tinta"
-                  />
                 </label>
               </div>
 

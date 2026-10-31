@@ -72,14 +72,6 @@ export function Datasets() {
               max={0.95}
               aoMudar={(v) => setConfig({ ...config, proporcao_treino: v })}
             />
-            <Campo
-              rotulo="Seed"
-              valor={config.seed}
-              passo={1}
-              min={0}
-              max={999}
-              aoMudar={(v) => setConfig({ ...config, seed: Math.round(v) })}
-            />
           </div>
 
           <label className="mt-4 flex items-start gap-2 text-xs text-tinta-fraca">

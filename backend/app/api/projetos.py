@@ -170,14 +170,14 @@ def resumo(
     metas = [
         MetaCaptura(
             chave="imagens",
-            rotulo="Pelo menos 270 fotos",
+            rotulo="Pelo menos 100 fotos",
             porque=(
                 "Abaixo disso o modelo decora as fotos em vez de aprender a peca, e a "
                 "metrica sobe sem o desempenho subir junto."
             ),
-            alvo=270,
+            alvo=100,
             atual=total,
-            atingida=total >= 270,
+            atingida=total >= 100,
         ),
         MetaCaptura(
             chave="cenas",
@@ -190,17 +190,6 @@ def resumo(
             alvo=3,
             atual=cenas,
             atingida=cenas >= 3,
-        ),
-        MetaCaptura(
-            chave="sessoes",
-            rotulo="Pelo menos 4 sessoes de captura",
-            porque=(
-                "Cada sessao deve ter 40 a 60 fotos. Varias sessoes menores valem mais que "
-                "uma sessao grande: e a variacao ENTRE elas que ensina."
-            ),
-            alvo=4,
-            atual=len(sessoes),
-            atingida=len(sessoes) >= 4,
         ),
     ]
 

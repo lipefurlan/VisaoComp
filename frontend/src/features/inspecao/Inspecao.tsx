@@ -17,6 +17,7 @@ import {
   usarTicketStream,
 } from "@/features/inspecao/api";
 import { usarProjetoAtivo } from "@/features/imagens/selecao";
+import { usarCriarCamera } from "@/features/configuracoes/api";
 
 export function Inspecao() {
   const { data: projetos } = usarProjetos();
@@ -32,6 +33,8 @@ export function Inspecao() {
   const controlar = usarControlar();
   const testarCamera = usarTestarCamera();
   const testarRegra = usarTestarRegra();
+  const criarWebcam = usarCriarCamera(idAtivo);
+  const temWebcam = cameras?.some((c) => c.tipo === "usb");
 
   const rodando = inspecao?.status === "ativa" || inspecao?.status === "pausada";
   const { data: ticket } = usarTicketStream(inspecao?.id, !!rodando);
@@ -80,6 +83,26 @@ export function Inspecao() {
         <div className="mt-6 max-w-3xl">
           <Cartao>
             <Rotulo>Começar</Rotulo>
+            {!temWebcam && (
+              <div className="mt-3 flex flex-wrap items-center gap-3">
+                <Botao
+                  variante="secundario"
+                  onClick={() =>
+                    criarWebcam.mutate(
+                      { nome: "Webcam deste computador", tipo: "usb", fonte: "0" },
+                      { onSuccess: (c) => setCameraId(c.id) },
+                    )
+                  }
+                  disabled={criarWebcam.isPending || idAtivo === undefined}
+                >
+                  {criarWebcam.isPending ? "Adicionando…" : "Usar a webcam deste computador"}
+                </Botao>
+                <span className="text-xs text-tinta-tenue">
+                  A câmera do PC onde o servidor roda. Se não abrir, troque a fonte para 1 em
+                  Configurações → Câmeras.
+                </span>
+              </div>
+            )}
             {!cameras?.length ? (
               <p className="mt-3 text-sm text-tinta-fraca">
                 Nenhuma câmera cadastrada. Uma câmera pode ser a webcam USB ou um arquivo de
