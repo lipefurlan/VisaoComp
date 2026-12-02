@@ -1,15 +1,13 @@
 /**
- * Wordmark textual. O nome definitivo do produto e a pendencia §21.7; quando
- * fechar, so este arquivo muda. A cor sai do contexto, nunca do arquivo.
+ * Logo do produto: Accuratus. Os arquivos ficam em public/marca; trocar a
+ * marca de novo e mexer so aqui e no index.html (titulo e favicon).
  */
 export function Marca({ tamanho = "md" }: { tamanho?: "md" | "lg" }) {
   return (
-    <span
-      className={`font-semibold tracking-tight text-tinta ${
-        tamanho === "lg" ? "text-2xl" : "text-base"
-      }`}
-    >
-      Visão<span className="text-acento">Comp</span>
-    </span>
+    <img
+      src="/marca/accuratus-logo.png"
+      alt="Accuratus"
+      className={`inline-block w-auto ${tamanho === "lg" ? "h-12" : "h-8"}`}
+    />
   );
 }
