@@ -98,6 +98,8 @@ def ativar(
     """Troca o modelo ativo do projeto e fecha a implantacao anterior (§7, inv. 3)."""
     if modelo.projeto_id != projeto.id:
         raise PromocaoInvalida("o modelo e de outro projeto")
+    if modelo.oculto:
+        raise PromocaoInvalida(f"o modelo '{modelo.nome}' esta oculto; reexiba antes de ativar")
 
     agora = datetime.now(UTC)
     anterior_id = projeto.modelo_ativo_id
@@ -105,11 +107,7 @@ def ativar(
     if anterior_id == modelo.id:
         raise PromocaoInvalida(f"o modelo '{modelo.nome}' ja e o ativo")
 
-    aberta = sessao.scalars(
-        select(Implantacao).where(Implantacao.projeto_id == projeto.id, Implantacao.fim.is_(None))
-    ).first()
-    if aberta is not None:
-        aberta.fim = agora
+    _fechar_implantacao_aberta(sessao, projeto, agora)
 
     implantacao = Implantacao(
         projeto_id=projeto.id,
@@ -123,6 +121,43 @@ def ativar(
     projeto.modelo_ativo_id = modelo.id
     sessao.flush()
     return implantacao
+
+
+def _fechar_implantacao_aberta(sessao: Session, projeto: Projeto, quando: datetime) -> None:
+    aberta = sessao.scalars(
+        select(Implantacao).where(Implantacao.projeto_id == projeto.id, Implantacao.fim.is_(None))
+    ).first()
+    if aberta is not None:
+        aberta.fim = quando
+
+
+def ocultar(sessao: Session, projeto: Projeto, modelo: Modelo) -> None:
+    """Tira o modelo das listas sem apagar nada.
+
+    Apagar de verdade quebraria o que cita o modelo: inspecoes passadas, o
+    historico de implantacao e as avaliacoes - e o sha256 que a monografia usa
+    como prova. Se ele for o ativo, o projeto fica sem modelo ativo e a
+    implantacao e fechada, para o historico mostrar ate quando ele valeu.
+    """
+    if modelo.projeto_id != projeto.id:
+        raise PromocaoInvalida("o modelo e de outro projeto")
+    if modelo.oculto:
+        return
+
+    if projeto.modelo_ativo_id == modelo.id:
+        _fechar_implantacao_aberta(sessao, projeto, datetime.now(UTC))
+        projeto.modelo_ativo_id = None
+
+    modelo.oculto = True
+    sessao.flush()
+
+
+def reexibir(sessao: Session, projeto: Projeto, modelo: Modelo) -> None:
+    """Volta o modelo para as listas. Nao reativa: ativar continua explicito."""
+    if modelo.projeto_id != projeto.id:
+        raise PromocaoInvalida("o modelo e de outro projeto")
+    modelo.oculto = False
+    sessao.flush()
 
 
 def detectar_contaminacao(

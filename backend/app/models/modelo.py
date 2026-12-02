@@ -76,6 +76,9 @@ class Modelo(Base, CriadoEmMixin):
         default=OrigemModelo.treino,
         nullable=False,
     )
+    # Ocultar em vez de apagar: o .pt, as avaliacoes, o historico de implantacao
+    # e as inspecoes que citam este modelo continuam de pe. So some das listas.
+    oculto: Mapped[bool] = mapped_column(Boolean, default=False, server_default="0", nullable=False)
 
     projeto: Mapped[Projeto] = relationship()
     treino: Mapped[Treino | None] = relationship()

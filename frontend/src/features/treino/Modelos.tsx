@@ -14,18 +14,21 @@ import {
   usarModelos,
   usarPromover,
   usarTreinos,
+  usarVisibilidadeModelo,
 } from "@/features/treino/api";
 import { usarProjetoAtivo } from "@/features/imagens/selecao";
 
 export function Modelos() {
   const { data: projetos } = usarProjetos();
   const projetoId = usarProjetoAtivo();
-  const { data: modelos, isPending } = usarModelos(projetoId);
+  const [verOcultos, setVerOcultos] = useState(false);
+  const { data: modelos, isPending } = usarModelos(projetoId, verOcultos);
   const { data: treinos } = usarTreinos(projetoId);
   const { data: datasets } = usarDatasets(projetoId);
   const { data: avaliacoes } = usarAvaliacoes(projetoId);
   const promover = usarPromover(projetoId);
   const ativar = usarAtivar(projetoId);
+  const visibilidade = usarVisibilidadeModelo(projetoId);
 
   const promoviveis = (treinos ?? []).filter(
     (t) => t.status === "concluido" && !(modelos ?? []).some((m) => m.treino_id === t.id),
@@ -81,12 +84,23 @@ export function Modelos() {
         </div>
       )}
 
-      <h2 className="mt-10 text-sm font-medium text-tinta">Versões</h2>
+      <div className="mt-10 flex max-w-5xl items-center justify-between gap-3">
+        <h2 className="text-sm font-medium text-tinta">Versões</h2>
+        <label className="flex items-center gap-1.5 text-xs text-tinta-fraca">
+          <input
+            type="checkbox"
+            checked={verOcultos}
+            onChange={(e) => setVerOcultos(e.target.checked)}
+          />
+          Mostrar ocultos
+        </label>
+      </div>
       {isPending && <p className="mt-3 text-sm text-tinta-tenue">Carregando…</p>}
       {modelos && modelos.length === 0 && (
         <Vazio>
           Nenhum modelo ainda. Conclua um treino e promova o resultado — é o que fica disponível
           para a inspeção na linha.
+          {!verOcultos && " Se você ocultou algum, marque “Mostrar ocultos”."}
         </Vazio>
       )}
       {modelos && modelos.length > 0 && (
@@ -100,6 +114,10 @@ export function Modelos() {
                 avaliacoes={(avaliacoes ?? []).filter((a) => a.modelo_id === m.id)}
                 aoAtivar={() => ativar.mutate({ id: m.id, motivo: "ativado pela tela de modelos" })}
                 ativando={ativar.isPending}
+                aoOcultar={() =>
+                  visibilidade.mutate({ id: m.id, acao: m.oculto ? "reexibir" : "ocultar" })
+                }
+                mudandoVisibilidade={visibilidade.isPending}
               />
             </li>
           ))}
@@ -109,6 +127,15 @@ export function Modelos() {
         <div className="mt-3 max-w-5xl">
           <Alerta>
             {ativar.error instanceof ErroApi ? ativar.error.message : "Falha ao ativar."}
+          </Alerta>
+        </div>
+      )}
+      {visibilidade.error && (
+        <div className="mt-3 max-w-5xl">
+          <Alerta>
+            {visibilidade.error instanceof ErroApi
+              ? visibilidade.error.message
+              : "Falha ao ocultar."}
           </Alerta>
         </div>
       )}
@@ -123,6 +150,8 @@ function CartaoModelo({
   avaliacoes,
   aoAtivar,
   ativando,
+  aoOcultar,
+  mudandoVisibilidade,
 }: {
   modelo: Modelo;
   projetoId: number | undefined;
@@ -130,7 +159,11 @@ function CartaoModelo({
   avaliacoes: Avaliacao[];
   aoAtivar: () => void;
   ativando: boolean;
+  aoOcultar: () => void;
+  mudandoVisibilidade: boolean;
 }) {
+  // Ocultar o ativo deixa o projeto sem modelo: pede um segundo clique.
+  const [confirmarOcultar, setConfirmarOcultar] = useState(false);
   const [datasetId, setDatasetId] = useState<number>();
   const [particao, setParticao] = useState("val");
   const [jobId, setJobId] = useState<number>();
@@ -152,17 +185,62 @@ function CartaoModelo({
                 ativo
               </span>
             )}
+            {modelo.oculto && (
+              <span className="rounded border border-filete-forte px-1.5 py-0.5 text-[11px] font-medium text-tinta-tenue">
+                oculto
+              </span>
+            )}
           </p>
           <p className="mt-1 font-mono text-xs text-tinta-tenue">
             sha256 {modelo.sha256.slice(0, 16)}… · {(modelo.tamanho_bytes / 1e6).toFixed(1)} MB ·
             ultralytics {modelo.framework_versao || "—"}
           </p>
         </div>
-        {!modelo.ativo && (
-          <Botao variante="secundario" onClick={aoAtivar} disabled={ativando}>
-            Ativar
-          </Botao>
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          {!modelo.ativo && !modelo.oculto && (
+            <Botao variante="secundario" onClick={aoAtivar} disabled={ativando}>
+              Ativar
+            </Botao>
+          )}
+          {confirmarOcultar ? (
+            <>
+              <span className="text-xs text-tinta-fraca">
+                É o ativo: o projeto fica sem modelo.
+              </span>
+              <Botao
+                variante="secundario"
+                onClick={() => {
+                  setConfirmarOcultar(false);
+                  aoOcultar();
+                }}
+                disabled={mudandoVisibilidade}
+              >
+                Ocultar mesmo
+              </Botao>
+              <button
+                onClick={() => setConfirmarOcultar(false)}
+                className="text-xs text-tinta-fraca hover:text-tinta"
+              >
+                cancelar
+              </button>
+            </>
+          ) : (
+            <button
+              onClick={() =>
+                modelo.ativo && !modelo.oculto ? setConfirmarOcultar(true) : aoOcultar()
+              }
+              disabled={mudandoVisibilidade}
+              title={
+                modelo.oculto
+                  ? "Volta a aparecer nas listas"
+                  : "Some das listas. Arquivo e histórico continuam guardados."
+              }
+              className="text-xs text-tinta-fraca hover:text-tinta disabled:opacity-50"
+            >
+              {modelo.oculto ? "Reexibir" : "Ocultar"}
+            </button>
+          )}
+        </div>
       </div>
 
       {avaliacoes.length > 0 && (

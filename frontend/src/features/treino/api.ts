@@ -196,6 +196,7 @@ export interface Modelo {
   metricas_json: Record<string, number | null>;
   origem: string;
   criado_em: string;
+  oculto: boolean;
   ativo: boolean;
 }
 
@@ -215,11 +216,29 @@ export interface Avaliacao {
   criado_em: string;
 }
 
-export function usarModelos(projetoId: number | undefined) {
+export function usarModelos(projetoId: number | undefined, incluirOcultos = false) {
   return useQuery({
-    queryKey: ["modelos", projetoId],
-    queryFn: () => api<Modelo[]>(`/projetos/${projetoId}/modelos`),
+    queryKey: ["modelos", projetoId, incluirOcultos],
+    queryFn: () =>
+      api<Modelo[]>(
+        `/projetos/${projetoId}/modelos${incluirOcultos ? "?incluir_ocultos=true" : ""}`,
+      ),
     enabled: projetoId !== undefined,
+  });
+}
+
+/** Ocultar não apaga: o modelo some das listas e pode voltar com `reexibir`. */
+export function usarVisibilidadeModelo(projetoId: number | undefined) {
+  const cliente = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, acao }: { id: number; acao: "ocultar" | "reexibir" }) =>
+      api<Modelo>(`/projetos/${projetoId}/modelos/${id}/${acao}`, { method: "POST" }),
+    onSuccess: () => {
+      // Ocultar o ativo zera o modelo_ativo_id do projeto.
+      cliente.invalidateQueries({ queryKey: ["modelos"] });
+      cliente.invalidateQueries({ queryKey: ["projeto"] });
+      cliente.invalidateQueries({ queryKey: ["projetos"] });
+    },
   });
 }
 

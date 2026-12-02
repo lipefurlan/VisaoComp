@@ -44,6 +44,7 @@ class ModeloSaida(BaseModel):
     metricas_json: dict[str, Any]
     origem: str
     criado_em: datetime
+    oculto: bool = False
     ativo: bool = False
 
 

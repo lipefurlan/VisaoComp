@@ -238,6 +238,62 @@ class TestAtivacao:
             servico.ativar(sessao, projeto, alheio)
 
 
+class TestOcultar:
+    def _dois(self, sessao, projeto):
+        return TestAtivacao()._dois_modelos(sessao, projeto)
+
+    def test_ocultar_nao_apaga_nada(self, sessao, cenario):
+        projeto, _ = cenario
+        modelo, _ = self._dois(sessao, projeto)
+
+        servico.ocultar(sessao, projeto, modelo)
+
+        assert modelo.oculto is True
+        assert sessao.get(Modelo, modelo.id) is not None
+
+    def test_ocultar_o_ativo_deixa_o_projeto_sem_ativo_e_fecha_a_implantacao(self, sessao, cenario):
+        projeto, _ = cenario
+        modelo, _ = self._dois(sessao, projeto)
+        implantacao = servico.ativar(sessao, projeto, modelo)
+
+        servico.ocultar(sessao, projeto, modelo)
+
+        assert projeto.modelo_ativo_id is None
+        assert implantacao.fim is not None
+
+    def test_ocultar_outro_nao_mexe_no_ativo(self, sessao, cenario):
+        projeto, _ = cenario
+        ativo, outro = self._dois(sessao, projeto)
+        servico.ativar(sessao, projeto, ativo)
+
+        servico.ocultar(sessao, projeto, outro)
+
+        assert projeto.modelo_ativo_id == ativo.id
+
+    def test_oculto_nao_ativa_ate_reexibir(self, sessao, cenario):
+        projeto, _ = cenario
+        modelo, _ = self._dois(sessao, projeto)
+        servico.ocultar(sessao, projeto, modelo)
+
+        with pytest.raises(servico.PromocaoInvalida, match="oculto"):
+            servico.ativar(sessao, projeto, modelo)
+
+        servico.reexibir(sessao, projeto, modelo)
+        servico.ativar(sessao, projeto, modelo)
+        assert projeto.modelo_ativo_id == modelo.id
+
+    def test_modelo_de_outro_projeto_nao_oculta(self, sessao, cenario, empresa):
+        projeto, _ = cenario
+        outro = Projeto(empresa_id=empresa.id, nome="Outro", slug="outro")
+        sessao.add(outro)
+        sessao.flush()
+        alheio = _modelo(sessao, outro, None)
+
+        with pytest.raises(servico.PromocaoInvalida, match="outro projeto"):
+            servico.ocultar(sessao, projeto, alheio)
+        assert alheio.oculto is False
+
+
 class TestPromocao:
     def test_treino_nao_concluido_nao_promove(self, sessao, cenario):
         projeto, _ = cenario

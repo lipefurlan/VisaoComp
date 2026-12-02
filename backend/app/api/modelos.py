@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -72,20 +72,23 @@ def promover(
 @roteador.get("/modelos", response_model=list[ModeloSaida])
 def listar(
     projeto_id: int,
+    incluir_ocultos: bool = Query(default=False, description="Traz tambem os ocultos"),
     sessao: Session = Depends(obter_sessao),
     usuario: Usuario = Depends(usuario_atual),
 ) -> list[ModeloSaida]:
     projeto = _do_usuario(sessao, projeto_id, usuario)
-    modelos = sessao.scalars(
-        select(Modelo).where(Modelo.projeto_id == projeto.id).order_by(Modelo.versao.desc())
-    ).all()
-    return [
-        ModeloSaida(
-            **{c.name: getattr(m, c.name) for c in Modelo.__table__.columns},
-            ativo=(m.id == projeto.modelo_ativo_id),
-        )
-        for m in modelos
-    ]
+    consulta = select(Modelo).where(Modelo.projeto_id == projeto.id)
+    if not incluir_ocultos:
+        consulta = consulta.where(Modelo.oculto.is_(False))
+    modelos = sessao.scalars(consulta.order_by(Modelo.versao.desc())).all()
+    return [_saida(m, projeto) for m in modelos]
+
+
+def _saida(modelo: Modelo, projeto) -> ModeloSaida:
+    return ModeloSaida(
+        **{c.name: getattr(modelo, c.name) for c in Modelo.__table__.columns},
+        ativo=(modelo.id == projeto.modelo_ativo_id),
+    )
 
 
 @roteador.post("/modelos/{modelo_id}/ativar", response_model=ImplantacaoSaida)
@@ -106,6 +109,36 @@ def ativar(
         raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from exc
     sessao.commit()
     return implantacao
+
+
+@roteador.post("/modelos/{modelo_id}/ocultar", response_model=ModeloSaida)
+def ocultar(
+    projeto_id: int,
+    modelo_id: int,
+    sessao: Session = Depends(obter_sessao),
+    usuario: Usuario = Depends(exigir_perfis("admin", "supervisor")),
+) -> ModeloSaida:
+    """Some com o modelo das listas sem apagar arquivo nem historico.
+
+    Se for o ativo, o projeto fica sem modelo ativo.
+    """
+    modelo, projeto = _modelo_do_usuario(sessao, projeto_id, modelo_id, usuario)
+    servico.ocultar(sessao, projeto, modelo)
+    sessao.commit()
+    return _saida(modelo, projeto)
+
+
+@roteador.post("/modelos/{modelo_id}/reexibir", response_model=ModeloSaida)
+def reexibir(
+    projeto_id: int,
+    modelo_id: int,
+    sessao: Session = Depends(obter_sessao),
+    usuario: Usuario = Depends(exigir_perfis("admin", "supervisor")),
+) -> ModeloSaida:
+    modelo, projeto = _modelo_do_usuario(sessao, projeto_id, modelo_id, usuario)
+    servico.reexibir(sessao, projeto, modelo)
+    sessao.commit()
+    return _saida(modelo, projeto)
 
 
 @roteador.get("/implantacoes", response_model=list[ImplantacaoSaida])
