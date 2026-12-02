@@ -505,7 +505,7 @@ def _escrever_redirects(tunel: str) -> None:
     COM tunel: quem abre `detecta.felipefurlan.com.br` cai na plataforma, com o
     menu e tudo. A vitrine continua alcancavel em `/sobre`.
 
-    SEM tunel: nao ha regra, e o dominio mostra a vitrine. E isso que evita o
+    SEM tunel: so a regra do `/banca`, e o dominio mostra a vitrine. E isso que evita o
     endereco do TCC dar erro nos 99% do tempo em que a maquina esta desligada.
 
     E redirecionamento (302), nao proxy. A diferenca importa: no proxy a Netlify
@@ -515,13 +515,24 @@ def _escrever_redirects(tunel: str) -> None:
 
     302 e nao 301: o 301 fica gravado no navegador e continuaria mandando para
     um tunel morto depois que ele fechasse.
+
+    `/banca` e o link impresso no QR do slide, entao ele existe SEMPRE: com
+    tunel vai para a ponte (`/api/ponte`, que so emite convite com a
+    demonstracao aberta); sem tunel cai na vitrine. Um QR de slide que da 404
+    no dia seguinte a banca seria o pior dos dois mundos.
     """
     arquivo = SAIDA / "_redirects"
     if not tunel:
-        arquivo.unlink(missing_ok=True)
+        regras = [
+            "# Gerado por scripts/publicar_site.py (sem tunel). Nao editar a mao.",
+            "/banca    /                302",
+            "",
+        ]
+        arquivo.write_text("\n".join(regras), encoding="utf-8")
         return
     regras = [
         "# Gerado por scripts/publicar_site.py --tunel. Nao editar a mao.",
+        f"/banca    {tunel}/api/ponte  302!",
         "/sobre    /index.html      200",
         f"/         {tunel}/         302!",
         f"/app/*    {tunel}/:splat   302!",

@@ -18,6 +18,7 @@ from app.api import (
     inspecoes,
     modelos,
     playground,
+    ponte,
     projetos,
     rotulagem,
     sistema,
@@ -56,6 +57,7 @@ app.include_router(treinos.roteador, prefix="/api")
 app.include_router(rotulagem.roteador, prefix="/api")
 app.include_router(modelos.roteador, prefix="/api")
 app.include_router(playground.roteador, prefix="/api")
+app.include_router(ponte.roteador, prefix="/api")
 app.include_router(inspecoes.roteador, prefix="/api")
 app.include_router(dashboard.roteador, prefix="/api")
 app.include_router(arquivos.roteador, prefix="/api")

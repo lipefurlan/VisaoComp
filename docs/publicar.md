@@ -111,6 +111,29 @@ Aparece um QR code. Quem apontar a câmera nele entra direto na tela do celular 
 **sem senha**, e o convite abre só a função de apontar a câmera. Ele não dá
 acesso a imagens, treinos, painel nem histórico.
 
+### 3.4b QR fixo do slide (banca)
+
+O convite acima morre em minutos e o endereço do túnel muda a cada abertura, então
+ele não serve para imprimir. Para o slide existe um QR que não muda:
+`https://detecta.felipefurlan.com.br/banca` (o PNG está em `docs/banca/img/qr_banca.png`,
+e a tela do Playground também baixa um).
+
+No dia, com o túnel aberto:
+
+1. Aponte o link fixo para o túnel do dia:
+
+   ```powershell
+   python scripts/publicar_site.py --tunel https://algo-aleatorio.trycloudflare.com
+   ```
+
+   Depois faça o commit e o push da pasta `site/`, para a Netlify publicar.
+2. Na plataforma: **Playground → QR fixo da apresentação → Abrir demonstração**
+   (1, 2 ou 4 h), com o projeto da demonstração selecionado.
+
+Quem escanear cai num convite novo daquele projeto. Fora da janela, ou depois de
+**Encerrar agora**, o QR mostra "demonstração encerrada" e não emite nada. Sem túnel,
+`/banca` leva à vitrine.
+
 ### 3.5 Fechar o túnel quando terminar
 
 `Ctrl+C` na janela do `cloudflared`. Enquanto ela estiver aberta, a plataforma

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { ErroApi } from "@/api/client";
 import { Alerta, Cartao, Pagina, Rotulo, Vazio, pct } from "@/components/ui";
 import { PainelConvite } from "@/features/celular/Convite";
+import { PainelPonte } from "@/features/celular/Ponte";
 import { usarProjeto, usarProjetos } from "@/features/imagens/api";
 import { usarProjetoAtivo } from "@/features/imagens/selecao";
 
@@ -239,6 +240,7 @@ export function Playground() {
             </p>
 
             <PainelConvite projetoId={projetoId} />
+            <PainelPonte projetoId={projetoId} />
           </aside>
         </div>
       )}

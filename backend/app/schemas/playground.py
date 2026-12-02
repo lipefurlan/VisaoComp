@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import datetime
+
 from pydantic import BaseModel
 
 
@@ -59,3 +61,17 @@ class ContextoConvite(BaseModel):
     # Vitrine publica do projeto, se configurada. A tela do celular usa como
     # caminho de volta: sem menu e sem login, sair de la e um beco sem saida.
     site_publico: str | None = None
+
+
+class PonteSaida(BaseModel):
+    """Estado da janela do QR fixo (`/api/ponte`) de um projeto."""
+
+    projeto_id: int
+    aberta: bool
+    aberta_ate: datetime | None
+    # Calculado no servidor: o relogio do navegador nao e confiavel para dizer
+    # se a banca ainda consegue entrar.
+    restam_s: int
+    # `SITE_PUBLICO + /banca`: o endereco que vai impresso no slide. Vazio se o
+    # site publico nao estiver configurado.
+    link_fixo: str | None

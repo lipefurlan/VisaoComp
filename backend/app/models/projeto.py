@@ -1,8 +1,9 @@
 from __future__ import annotations
 
+from datetime import datetime
 from typing import TYPE_CHECKING, Any
 
-from sqlalchemy import JSON, Float, ForeignKey, Integer, String, Text, UniqueConstraint
+from sqlalchemy import JSON, DateTime, Float, ForeignKey, Integer, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base, CriadoEmMixin
@@ -38,6 +39,13 @@ class Projeto(Base, CriadoEmMixin):
     config_json: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict, nullable=False)
     modelo_ativo_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
     label_studio_project_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    # Janela da ponte do QR fixo (`/api/ponte`). Enquanto `agora < ponte_aberta_ate`,
+    # quem escaneia o QR impresso no slide recebe um convite novo deste projeto.
+    # Vazio = fechada. Fica no banco, e nao em memoria, para sobreviver a um
+    # reinicio da API no meio da banca sem fechar a demonstracao sozinha.
+    ponte_aberta_ate: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
 
     classes: Mapped[list[Classe]] = relationship(
         back_populates="projeto", cascade="all, delete-orphan", order_by="Classe.class_id"
