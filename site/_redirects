@@ -1,4 +1,2 @@
-# Gerado por scripts/publicar_site.py --tunel. Nao editar a mao.
-/sobre    /index.html      200
-/         https://officer-correction-element-bacon.trycloudflare.com/         302!
-/app/*    https://officer-correction-element-bacon.trycloudflare.com/:splat   302!
+# Gerado por scripts/publicar_site.py (sem tunel). Nao editar a mao.
+/banca    /                302
