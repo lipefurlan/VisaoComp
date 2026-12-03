@@ -37,7 +37,11 @@ class CameraSaida(BaseModel):
 
 
 class InspecaoEntrada(BaseModel):
-    camera_id: int
+    # Obrigatorio, a menos que `navegador` seja verdadeiro.
+    camera_id: int | None = None
+    # A camera do computador de quem acessa: os quadros chegam por
+    # POST /inspecoes/{id}/quadro, e nao de uma camera ligada no servidor.
+    navegador: bool = False
     modo: str = "linha"
     # Só aceito de admin/supervisor em modo=teste; a API ignora vindo de operador.
     modelo_id: int | None = None

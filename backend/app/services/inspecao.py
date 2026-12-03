@@ -37,6 +37,10 @@ log = logging.getLogger("inspecao")
 LOTE_EVENTOS = 50
 INTERVALO_GRAVACAO_S = 0.5
 
+# Camera de quem acessa pelo navegador. Os quadros chegam por HTTP, entao o FPS
+# real e o que a rede aguenta; 10 e so a estimativa inicial do tracker.
+FONTE_NAVEGADOR = Fonte(tipo="navegador", endereco="navegador", fps_alvo=10)
+
 
 class InspecaoInvalida(Exception):
     pass
@@ -76,7 +80,7 @@ class GerenciadorDeInspecoes:
         self,
         bd: Session,
         projeto: Projeto,
-        camera: Camera,
+        camera: Camera | None,
         empresa_slug: str,
         *,
         modo: str = "linha",
@@ -90,14 +94,17 @@ class GerenciadorDeInspecoes:
             )
 
         modelo = self._resolver_modelo(bd, projeto, modo, modelo_id)
-        fonte = self._resolver_fonte(camera, empresa_slug)
+        # `camera=None` = a camera do navegador de quem iniciou. Ela nao tem
+        # cadastro: muda a cada pessoa e a cada computador.
+        fonte = FONTE_NAVEGADOR if camera is None else self._resolver_fonte(camera, empresa_slug)
+        linha_id = camera.linha_id if camera else None
 
         registro = SessaoInspecao(
             empresa_id=projeto.empresa_id,
             projeto_id=projeto.id,
             modelo_id=modelo.id,
-            camera_id=camera.id,
-            linha_id=camera.linha_id,
+            camera_id=camera.id if camera else None,
+            linha_id=linha_id,
             operador_id=operador_id,
             modo=modo,
             conf_operacao=projeto.conf_padrao,
@@ -129,7 +136,7 @@ class GerenciadorDeInspecoes:
                 t_confirmacao_ms=registro.t_confirmacao_ms,
                 fracao_nc_min=registro.fracao_nc_min,
                 t_esquece_ms=projeto.t_esquece_ms,
-                linha_id=camera.linha_id,
+                linha_id=linha_id,
                 pasta_evidencias=pasta,
             ),
             motor=MotorDeRegras(self._carregar_regras(bd, projeto.id)),
@@ -172,6 +179,20 @@ class GerenciadorDeInspecoes:
         with self._trava:
             self._sessoes.pop(sessao_id, None)
         self._marcar(bd, sessao_id, StatusInspecao.encerrada, finalizar=True)
+
+    def receber_quadro(self, sessao_id: int, jpeg: bytes) -> None:
+        """Quadro vindo do navegador: decodifica e entrega ao worker."""
+        sessao = self._exigir(sessao_id)
+        if sessao.worker.fonte.tipo != FONTE_NAVEGADOR.tipo:
+            raise InspecaoInvalida("Esta inspecao le a camera do servidor, nao do navegador")
+
+        import cv2
+        import numpy as np
+
+        frame = cv2.imdecode(np.frombuffer(jpeg, dtype=np.uint8), cv2.IMREAD_COLOR)
+        if frame is None:
+            raise InspecaoInvalida("Quadro invalido: nao e um JPEG legivel")
+        sessao.worker.grabber.empurrar(frame)
 
     def _exigir(self, sessao_id: int) -> Sessao:
         sessao = self.obter(sessao_id)

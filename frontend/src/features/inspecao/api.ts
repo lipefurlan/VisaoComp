@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 
 import { api } from "@/api/client";
+import { marcarDonoDaSessao } from "@/features/inspecao/CameraNavegador";
 
 export interface Camera {
   id: number;
@@ -107,8 +108,16 @@ export function usarInspecaoAtiva() {
 export function usarIniciar(projetoId: number | undefined) {
   const cliente = useQueryClient();
   return useMutation({
-    mutationFn: (corpo: { camera_id: number; modo?: string }) =>
-      api<Inspecao>(`/projetos/${projetoId}/inspecoes`, { method: "POST", body: corpo }),
+    mutationFn: async (corpo: { camera_id?: number; navegador?: boolean; modo?: string }) => {
+      const inspecao = await api<Inspecao>(`/projetos/${projetoId}/inspecoes`, {
+        method: "POST",
+        body: corpo,
+      });
+      // ANTES de invalidar a inspecao ativa: quando a tela trocar para "rodando",
+      // este navegador ja precisa saber que e ele quem manda os quadros.
+      if (corpo.navegador) marcarDonoDaSessao(inspecao.id);
+      return inspecao;
+    },
     onSuccess: () => cliente.invalidateQueries({ queryKey: ["inspecao-ativa"] }),
   });
 }

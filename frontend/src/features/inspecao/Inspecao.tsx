@@ -18,6 +18,13 @@ import {
 } from "@/features/inspecao/api";
 import { usarProjetoAtivo } from "@/features/imagens/selecao";
 import { usarCriarCamera } from "@/features/configuracoes/api";
+import { CameraNavegador } from "@/features/inspecao/CameraNavegador";
+
+// Valor do <select> para "a camera deste navegador" (nao e uma camera cadastrada).
+const NAVEGADOR = -1;
+// Acessando de outro computador (pelo tunel)? Ai a camera ligada no servidor nao
+// e a de quem esta olhando para a tela.
+const REMOTO = !["localhost", "127.0.0.1", "[::1]"].includes(window.location.hostname);
 
 export function Inspecao() {
   const { data: projetos } = usarProjetos();
@@ -41,11 +48,17 @@ export function Inspecao() {
   const hud = usarHud(inspecao?.id, !!rodando, ticket?.ticket);
   const { data: eventos } = usarEventos(inspecao?.id, inspecao?.status === "ativa");
 
-  // Padrao: a webcam, quando existe. O video gravado (tipo "arquivo") fica so
-  // para quem escolher no menu; como padrao ele rodava o modelo em cima de uma
-  // gravacao antiga e enchia o historico de pecas que nunca passaram na bancada.
+  // Padrao: quem acessa pelo tunel (de outro computador) quer a PROPRIA camera,
+  // entao cai na do navegador. Na maquina da bancada, a webcam ligada nela.
+  // O video gravado (tipo "arquivo") fica so para quem escolher no menu: como
+  // padrao ele rodava o modelo em cima de uma gravacao antiga e enchia o
+  // historico de pecas que nunca passaram na bancada.
   const alvo =
-    cameraId ?? (cameras?.find((c) => c.tipo === "usb") ?? cameras?.[0])?.id;
+    cameraId ??
+    (REMOTO
+      ? NAVEGADOR
+      : ((cameras?.find((c) => c.tipo === "usb") ?? cameras?.[0])?.id ?? NAVEGADOR));
+  const ehNavegador = alvo === NAVEGADOR;
   const semModelo = projeto && projeto.modelo_ativo_id === null;
 
   if (!projetos?.length) {
@@ -87,7 +100,7 @@ export function Inspecao() {
         <div className="mt-6 max-w-3xl">
           <Cartao>
             <Rotulo>Começar</Rotulo>
-            {!temWebcam && (
+            {!temWebcam && !REMOTO && (
               <div className="mt-3 flex flex-wrap items-center gap-3">
                 <Botao
                   variante="secundario"
@@ -107,13 +120,7 @@ export function Inspecao() {
                 </span>
               </div>
             )}
-            {!cameras?.length ? (
-              <p className="mt-3 text-sm text-tinta-fraca">
-                Nenhuma câmera cadastrada. Uma câmera pode ser a webcam USB ou um arquivo de
-                vídeo em <code className="font-mono">storage/&lt;empresa&gt;/videos/</code>.
-              </p>
-            ) : (
-              <>
+            <>
                 <div className="mt-3 flex flex-wrap items-end gap-3">
                   <label className="text-xs text-tinta-tenue">
                     Câmera
@@ -122,30 +129,46 @@ export function Inspecao() {
                       onChange={(e) => setCameraId(Number(e.target.value))}
                       className="mt-1 block rounded border border-filete-forte bg-superficie-2 px-2.5 py-1.5 text-sm text-tinta"
                     >
-                      {cameras.map((c) => (
+                      <option value={NAVEGADOR}>Câmera do seu computador (navegador)</option>
+                      {(cameras ?? []).map((c) => (
                         <option key={c.id} value={c.id}>
-                          {c.nome} ({c.tipo})
+                          {c.nome} ({c.tipo === "usb" ? "no servidor" : c.tipo})
                         </option>
                       ))}
                     </select>
                   </label>
+                  {!ehNavegador && (
+                    <Botao
+                      variante="secundario"
+                      onClick={() => alvo && testarCamera.mutate(alvo)}
+                      disabled={testarCamera.isPending}
+                    >
+                      Testar captura
+                    </Botao>
+                  )}
                   <Botao
-                    variante="secundario"
-                    onClick={() => alvo && testarCamera.mutate(alvo)}
-                    disabled={testarCamera.isPending}
-                  >
-                    Testar captura
-                  </Botao>
-                  <Botao
-                    onClick={() => alvo && iniciar.mutate({ camera_id: alvo })}
-                    disabled={iniciar.isPending || !alvo}
+                    onClick={() =>
+                      ehNavegador
+                        ? iniciar.mutate({ navegador: true })
+                        : iniciar.mutate({ camera_id: alvo })
+                    }
+                    disabled={iniciar.isPending || alvo === undefined}
                   >
                     {iniciar.isPending ? "Iniciando…" : "Iniciar inspeção"}
                   </Botao>
                 </div>
 
                 {(() => {
-                  const camera = cameras.find((c) => c.id === alvo);
+                  if (ehNavegador) {
+                    return (
+                      <p className="mt-3 text-xs text-tinta-tenue">
+                        Usa a câmera do computador em que você está agora. O navegador vai pedir
+                        permissão; as imagens vão para o modelo no servidor e as peças contam no
+                        Dashboard normalmente.
+                      </p>
+                    );
+                  }
+                  const camera = cameras?.find((c) => c.id === alvo);
                   if (!camera?.testada_em) {
                     return (
                       <p className="mt-3 text-xs text-falta">
@@ -166,7 +189,6 @@ export function Inspecao() {
                   );
                 })()}
               </>
-            )}
 
             {iniciar.error && (
               <div className="mt-3">
@@ -193,6 +215,13 @@ export function Inspecao() {
                 <p className="p-8 text-center text-sm text-tinta-tenue">Conectando ao vídeo…</p>
               )}
             </div>
+
+            {inspecao.camera_id === null && (
+              <CameraNavegador
+                inspecaoId={inspecao.id}
+                pausada={inspecao.status === "pausada"}
+              />
+            )}
 
             <div className="mt-3 flex flex-wrap items-center gap-2">
               {inspecao.status === "ativa" ? (
@@ -296,9 +325,6 @@ export function Inspecao() {
         </div>
       )}
 
-      {!rodando && inspecao === null && cameras?.length === 0 && (
-        <Vazio>Cadastre uma câmera para começar.</Vazio>
-      )}
     </Pagina>
   );
 }

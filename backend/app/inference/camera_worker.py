@@ -73,7 +73,23 @@ class Grabber(threading.Thread):
             cap = cv2.VideoCapture(str(self.fonte.endereco))
         return cap
 
+    def empurrar(self, frame) -> None:
+        """Fonte `navegador`: o quadro chega pela API em vez de sair de uma camera.
+
+        Mesma regra do resto: guarda so o ultimo. Se o navegador mandar mais
+        rapido do que o modelo processa, os excedentes sao descartados aqui.
+        """
+        with self._trava:
+            self._contador += 1
+            self._ultimo = (frame, time.perf_counter(), self._contador)
+
     def run(self) -> None:
+        if self.fonte.tipo == "navegador":
+            # Nada a abrir: a camera esta no computador de quem acessa, e os
+            # quadros chegam por `empurrar`. A thread so espera o fim.
+            self._parar.wait()
+            return
+
         self._cap = self.abrir()
         if not self._cap or not self._cap.isOpened():
             self.falhas += 1
@@ -219,11 +235,14 @@ class CameraWorker(threading.Thread):
             fps_inicial=fonte.fps_alvo,
         )
         self.erro: str | None = None
+        # Criado aqui, e nao no `run`, para a API conseguir empurrar quadros
+        # quando a fonte e o navegador.
+        self.grabber = Grabber(fonte)
 
     # ---- ciclo ---------------------------------------------------------
 
     def run(self) -> None:
-        grabber = Grabber(self.fonte)
+        grabber = self.grabber
         grabber.start()
         try:
             modelo = self._carregar_modelo()

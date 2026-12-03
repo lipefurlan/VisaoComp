@@ -6,7 +6,8 @@ import asyncio
 import json
 from datetime import UTC, datetime
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import StreamingResponse
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -34,6 +35,8 @@ roteador = APIRouter(tags=["inspecao"])
 # 3 clientes por inspecao (§16): cada um consome CPU codificando e banda.
 MAX_CLIENTES_MJPEG = 3
 _clientes: dict[int, int] = {}
+# Um quadro de 640 px em JPEG 0,8 tem ~40 KB; 2 MB e folga, nao convite.
+MAX_BYTES_QUADRO = 2 * 1024 * 1024
 
 
 # ---- cameras -----------------------------------------------------------
@@ -127,9 +130,11 @@ def iniciar(
     usuario: Usuario = Depends(usuario_atual),
 ) -> SessaoInspecao:
     projeto = _do_usuario(sessao, projeto_id, usuario)
-    camera = sessao.get(Camera, dados.camera_id)
-    if camera is None or camera.empresa_id != usuario.empresa_id:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Camera nao encontrada")
+    camera: Camera | None = None
+    if not dados.navegador:
+        camera = sessao.get(Camera, dados.camera_id) if dados.camera_id else None
+        if camera is None or camera.empresa_id != usuario.empresa_id:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "Camera nao encontrada")
 
     # §4: o operador so inspeciona em `modo=linha` com o modelo ativo. Escolher
     # modelo na linha permitiria rodar um peso experimental sem ninguem ver.
@@ -179,6 +184,33 @@ def detalhar(
     usuario: Usuario = Depends(usuario_atual),
 ) -> SessaoInspecao:
     return _minha(sessao, inspecao_id, usuario)
+
+
+@roteador.post("/inspecoes/{inspecao_id}/quadro", status_code=status.HTTP_204_NO_CONTENT)
+async def quadro(
+    inspecao_id: int,
+    request: Request,
+    sessao: Session = Depends(obter_sessao),
+    usuario: Usuario = Depends(usuario_atual),
+) -> Response:
+    """Um quadro JPEG da camera do navegador (inspecao com `navegador=true`).
+
+    Declarada ANTES de `/inspecoes/{id}/{acao}`, senao aquela rota a engoliria.
+    Corpo cru (`image/jpeg`), sem multipart: e um quadro a cada ~100 ms pelo
+    tunel, e o envelope do multipart so somaria bytes.
+    """
+    _minha(sessao, inspecao_id, usuario)
+    corpo = await request.body()
+    if not corpo:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Quadro vazio")
+    if len(corpo) > MAX_BYTES_QUADRO:
+        raise HTTPException(status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, "Quadro grande demais")
+    try:
+        # Decodificar JPEG e CPU: fora do event loop.
+        await run_in_threadpool(gerenciador.receber_quadro, inspecao_id, corpo)
+    except InspecaoInvalida as exc:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from exc
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @roteador.post("/inspecoes/{inspecao_id}/{acao}", response_model=InspecaoSaida)
