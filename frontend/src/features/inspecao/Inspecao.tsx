@@ -41,7 +41,11 @@ export function Inspecao() {
   const hud = usarHud(inspecao?.id, !!rodando, ticket?.ticket);
   const { data: eventos } = usarEventos(inspecao?.id, inspecao?.status === "ativa");
 
-  const alvo = cameraId ?? cameras?.[0]?.id;
+  // Padrao: a webcam, quando existe. O video gravado (tipo "arquivo") fica so
+  // para quem escolher no menu; como padrao ele rodava o modelo em cima de uma
+  // gravacao antiga e enchia o historico de pecas que nunca passaram na bancada.
+  const alvo =
+    cameraId ?? (cameras?.find((c) => c.tipo === "usb") ?? cameras?.[0])?.id;
   const semModelo = projeto && projeto.modelo_ativo_id === null;
 
   if (!projetos?.length) {
