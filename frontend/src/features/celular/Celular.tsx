@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { Marca } from "@/components/Marca";
 import { usarProjeto, usarProjetos } from "@/features/imagens/api";
 
 /**
@@ -265,9 +266,9 @@ export function Celular() {
   return (
     <div className="min-h-dvh bg-canvas px-4 py-6">
       <div className="mx-auto max-w-md">
-        <h1 className="text-lg font-semibold text-tinta">
-          Visão<span className="text-acento">Comp</span>
-          <span className="ml-2 text-sm font-normal text-tinta-fraca">no celular</span>
+        <h1 className="flex items-center gap-2 text-lg font-semibold text-tinta">
+          <Marca />
+          <span className="text-sm font-normal text-tinta-fraca">no celular</span>
         </h1>
         <p className="mt-1 text-xs leading-snug text-tinta-fraca">
           Aponte a câmera para uma peça. O modelo roda no computador da bancada; o celular

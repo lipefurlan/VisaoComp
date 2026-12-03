@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import { ErroApi, api } from "@/api/client";
+import { Marca } from "@/components/Marca";
 import { Alerta, Botao } from "@/components/ui";
 import { type RespostaLogin, usarAuth } from "@/features/auth/estado";
 
@@ -128,9 +129,9 @@ function Moldura({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-dvh items-center justify-center bg-canvas px-4 py-10">
       <div className="w-full max-w-sm">
-        <p className="mb-6 text-lg font-semibold text-tinta">
-          Visão<span className="text-acento">Comp</span>
-        </p>
+        <div className="mb-6">
+          <Marca />
+        </div>
         <div className="rounded border border-filete bg-superficie p-6">{children}</div>
       </div>
     </div>
