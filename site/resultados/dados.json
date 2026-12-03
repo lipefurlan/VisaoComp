@@ -1,5 +1,5 @@
 {
- "gerado_em": "2026-12-03 13:56:59.029029-03:00",
+ "gerado_em": "2026-12-03 16:40:37.385645-03:00",
  "incluir_demo": false,
  "projetos": [
   {
@@ -26,7 +26,8 @@
     "GEL DECATHLON CARAMELO": 5,
     "GEL Z2": 8,
     "GEL DECATHLON LIMAO": 19,
-    "LIQUIDZ LIMAO": 9
+    "LIQUIDZ LIMAO": 9,
+    "NOK": 11
    }
   },
   {
@@ -73,7 +74,8 @@
     "GEL DECATHLON CARAMELO": 5,
     "GEL Z2": 8,
     "GEL DECATHLON LIMAO": 19,
-    "LIQUIDZ LIMAO": 9
+    "LIQUIDZ LIMAO": 9,
+    "NOK": 11
    }
   },
   {
@@ -120,7 +122,8 @@
     "GEL DECATHLON CARAMELO": 5,
     "GEL Z2": 8,
     "GEL DECATHLON LIMAO": 19,
-    "LIQUIDZ LIMAO": 9
+    "LIQUIDZ LIMAO": 9,
+    "NOK": 11
    }
   },
   {
@@ -147,7 +150,8 @@
     "GEL DECATHLON CARAMELO": 5,
     "GEL Z2": 8,
     "GEL DECATHLON LIMAO": 19,
-    "LIQUIDZ LIMAO": 9
+    "LIQUIDZ LIMAO": 9,
+    "NOK": 11
    }
   },
   {
@@ -174,15 +178,16 @@
     "GEL DECATHLON CARAMELO": 5,
     "GEL Z2": 8,
     "GEL DECATHLON LIMAO": 19,
-    "LIQUIDZ LIMAO": 9
+    "LIQUIDZ LIMAO": 9,
+    "NOK": 11
    }
   }
  ],
  "inspecao": {
-  "sessoes": 9,
-  "pecas": 82,
-  "nc": 26,
-  "taxa_nc": 31.71,
+  "sessoes": 18,
+  "pecas": 93,
+  "nc": 31,
+  "taxa_nc": 33.33,
   "indeterminadas": 14,
   "sinais": 48,
   "sinais_falhos": 0,
@@ -191,6 +196,7 @@
   "pareto": {
    "GEL GU": 12,
    "LIQUIDZ LIMAO": 9,
+   "NOK": 5,
    "GEL DECATHLON CARAMELO": 5
   }
  },
@@ -298,5 +304,5 @@
    ]
   }
  ],
- "tunel": "https://chan-alert-assumes-britain.trycloudflare.com"
+ "tunel": "https://dealer-binding-hunter-folders.trycloudflare.com"
 }
