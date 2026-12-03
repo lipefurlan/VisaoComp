@@ -1,2 +1,5 @@
-# Gerado por scripts/publicar_site.py (sem tunel). Nao editar a mao.
-/banca    /                302
+# Gerado por scripts/publicar_site.py --tunel. Nao editar a mao.
+/banca    https://twelve-sic-gender-lenders.trycloudflare.com/api/ponte  302!
+/sobre    /index.html      200
+/         https://twelve-sic-gender-lenders.trycloudflare.com/         302!
+/app/*    https://twelve-sic-gender-lenders.trycloudflare.com/:splat   302!
