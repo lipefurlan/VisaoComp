@@ -148,7 +148,8 @@ def coletar(bd: Session, incluir_demo: bool) -> dict:
         ],
         "avaliacoes": [
             {
-                "particao": a.particao.value,
+                # Avaliacoes antigas vem como enum; as gravadas pelo worker, como texto.
+                "particao": getattr(a.particao, "value", a.particao),
                 "metricas": a.metricas_json,
                 "por_classe": a.por_classe_json,
                 "contaminado": a.contaminado,

@@ -1,5 +1,5 @@
 {
- "gerado_em": "2026-12-03 16:47:51.025166-03:00",
+ "gerado_em": "2026-12-04 09:38:45.622501-03:00",
  "incluir_demo": false,
  "projetos": [
   {
@@ -27,7 +27,8 @@
     "GEL Z2": 8,
     "GEL DECATHLON LIMAO": 19,
     "LIQUIDZ LIMAO": 9,
-    "NOK": 11
+    "NOK": 21,
+    "OK - 2x2 Amarelo": 8
    }
   },
   {
@@ -75,7 +76,8 @@
     "GEL Z2": 8,
     "GEL DECATHLON LIMAO": 19,
     "LIQUIDZ LIMAO": 9,
-    "NOK": 11
+    "NOK": 21,
+    "OK - 2x2 Amarelo": 8
    }
   },
   {
@@ -123,7 +125,8 @@
     "GEL Z2": 8,
     "GEL DECATHLON LIMAO": 19,
     "LIQUIDZ LIMAO": 9,
-    "NOK": 11
+    "NOK": 21,
+    "OK - 2x2 Amarelo": 8
    }
   },
   {
@@ -151,7 +154,8 @@
     "GEL Z2": 8,
     "GEL DECATHLON LIMAO": 19,
     "LIQUIDZ LIMAO": 9,
-    "NOK": 11
+    "NOK": 21,
+    "OK - 2x2 Amarelo": 8
    }
   },
   {
@@ -168,9 +172,9 @@
      "eh_defeito": false
     }
    ],
-   "imagens": 98,
-   "caixas": 195,
-   "sessoes_captura": 1,
+   "imagens": 133,
+   "caixas": 249,
+   "sessoes_captura": 2,
    "cenas": 1,
    "eventos_por_classe": {
     "GEL GU": 12,
@@ -179,28 +183,42 @@
     "GEL Z2": 8,
     "GEL DECATHLON LIMAO": 19,
     "LIQUIDZ LIMAO": 9,
-    "NOK": 11
+    "NOK": 21,
+    "OK - 2x2 Amarelo": 8
    }
   }
  ],
  "inspecao": {
-  "sessoes": 18,
-  "pecas": 93,
-  "nc": 31,
-  "taxa_nc": 33.33,
-  "indeterminadas": 14,
+  "sessoes": 20,
+  "pecas": 113,
+  "nc": 40,
+  "taxa_nc": 35.4,
+  "indeterminadas": 16,
   "sinais": 48,
   "sinais_falhos": 0,
   "latencia_p95_pior": 5662.1,
-  "fps_min": 7.7,
+  "fps_min": 0.3,
   "pareto": {
+   "NOK": 14,
    "GEL GU": 12,
    "LIQUIDZ LIMAO": 9,
-   "NOK": 5,
    "GEL DECATHLON CARAMELO": 5
   }
  },
  "modelos": [
+  {
+   "nome": "v2 · v2 (aleatorio) · Preciso · seed 0",
+   "versao": 2,
+   "origem": "treino",
+   "metricas": {
+    "metrics/precision(B)": 0.8688374365634253,
+    "metrics/recall(B)": 0.8545533086052154,
+    "metrics/mAP50(B)": 0.8806077720611661,
+    "metrics/mAP50-95(B)": 0.8143290930824593,
+    "melhor_epoca": 69,
+    "dataset_id": 5
+   }
+  },
   {
    "nome": "v1 · v1 (aleatorio) · Preciso · seed 0",
    "versao": 1,
@@ -247,8 +265,45 @@
    }
   }
  ],
- "avaliacoes": [],
+ "avaliacoes": [
+  {
+   "particao": "val",
+   "metricas": {
+    "precisao": 0.8832210029097316,
+    "revocacao": 0.9373137077153093,
+    "map50": 0.9424248594485662,
+    "map50_95": 0.8559270830619641
+   },
+   "por_classe": {
+    "NOK": {
+     "precisao": 0.9090570377664199,
+     "revocacao": 0.9371274154306185,
+     "map50": 0.9624390046114184,
+     "map50_95": 0.8235104631164093
+    },
+    "OK - 2x2 Amarelo": {
+     "precisao": 0.8573849680530434,
+     "revocacao": 0.9375,
+     "map50": 0.9224107142857142,
+     "map50_95": 0.8883437030075185
+    }
+   },
+   "contaminado": true,
+   "conf_sugerida": 0.483,
+   "rigor": [
+    "4 das 27 imagens desta particao estavam no treino deste modelo: as metricas superestimam o desempenho."
+   ]
+  }
+ ],
  "treinos": [
+  {
+   "nome": "v2 (aleatorio) · Preciso · seed 0",
+   "status": "concluido",
+   "epochs": 80,
+   "melhor_epoca": 69,
+   "tempo_s": 569.001175403595,
+   "comando": "yolo detect train data=demo/lego/datasets/v2/data.yaml model=yolo11m.pt epochs=80 imgsz=640 batch=4 device=0 seed=0"
+  },
   {
    "nome": "v1 (aleatorio) · Preciso · seed 0",
    "status": "concluido",
@@ -275,6 +330,13 @@
   }
  ],
  "datasets": [
+  {
+   "nome": "v2 (aleatorio)",
+   "hash": "903bfec75d33",
+   "limitacoes": [
+    "Split aleatorio sobre uma unica cena: as imagens de validacao sao quase-copias das de treino, entao as metricas superestimam o desempenho em pecas novas."
+   ]
+  },
   {
    "nome": "v1 (aleatorio)",
    "hash": "ef3216717e95",
@@ -304,5 +366,5 @@
    ]
   }
  ],
- "tunel": "https://mostly-celebs-physician-league.trycloudflare.com"
+ "tunel": "https://refined-structure-assumptions-catalogs.trycloudflare.com"
 }

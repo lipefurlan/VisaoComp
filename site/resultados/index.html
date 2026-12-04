@@ -62,40 +62,40 @@ Sessões de demonstração ficam de fora.</p>
 <h2>Inspeção</h2>
 <div class="grade">
   <div class="cartao"><span class=rot>peças inspecionadas</span>
-    <p class="kpi">93</p></div>
+    <p class="kpi">113</p></div>
   <div class="cartao"><span class=rot>não conformes</span>
-    <p class="kpi alerta">31</p></div>
+    <p class="kpi alerta">40</p></div>
   <div class="cartao"><span class=rot>taxa de NC</span>
-    <p class="kpi">33.33%</p></div>
+    <p class="kpi">35.40%</p></div>
   <div class="cartao"><span class=rot>sessões</span>
-    <p class="kpi">18</p></div>
+    <p class="kpi">20</p></div>
 </div>
 
 <div class="grade" style="margin-top:1rem">
-  <div class="cartao"><h3>Pareto por classe</h3><div style="margin-bottom:.6rem"><div style="display:flex;justify-content:space-between;font-size:.85rem"><span>GEL GU</span><span class=mono>12</span></div><div class=barra><div style="width:100%"></div></div></div><div style="margin-bottom:.6rem"><div style="display:flex;justify-content:space-between;font-size:.85rem"><span>LIQUIDZ LIMAO</span><span class=mono>9</span></div><div class=barra><div style="width:75%"></div></div></div><div style="margin-bottom:.6rem"><div style="display:flex;justify-content:space-between;font-size:.85rem"><span>NOK</span><span class=mono>5</span></div><div class=barra><div style="width:42%"></div></div></div><div style="margin-bottom:.6rem"><div style="display:flex;justify-content:space-between;font-size:.85rem"><span>GEL DECATHLON CARAMELO</span><span class=mono>5</span></div><div class=barra><div style="width:42%"></div></div></div></div>
+  <div class="cartao"><h3>Pareto por classe</h3><div style="margin-bottom:.6rem"><div style="display:flex;justify-content:space-between;font-size:.85rem"><span>NOK</span><span class=mono>14</span></div><div class=barra><div style="width:100%"></div></div></div><div style="margin-bottom:.6rem"><div style="display:flex;justify-content:space-between;font-size:.85rem"><span>GEL GU</span><span class=mono>12</span></div><div class=barra><div style="width:86%"></div></div></div><div style="margin-bottom:.6rem"><div style="display:flex;justify-content:space-between;font-size:.85rem"><span>LIQUIDZ LIMAO</span><span class=mono>9</span></div><div class=barra><div style="width:64%"></div></div></div><div style="margin-bottom:.6rem"><div style="display:flex;justify-content:space-between;font-size:.85rem"><span>GEL DECATHLON CARAMELO</span><span class=mono>5</span></div><div class=barra><div style="width:36%"></div></div></div></div>
   <div class="cartao"><h3>Desempenho</h3>
     <table><tbody>
     <tr><td>tempo de resposta (p95)</td><td class=mono>5.7 s</td></tr>
-    <tr><td>FPS mínimo</td><td class=mono>7.7</td></tr>
+    <tr><td>FPS mínimo</td><td class=mono>0.3</td></tr>
     <tr><td>sinais emitidos</td><td class=mono>48</td></tr>
     <tr><td>sinais que falharam</td><td class=mono>0</td></tr>
-    <tr><td>indeterminadas</td><td class=mono>14</td></tr>
+    <tr><td>indeterminadas</td><td class=mono>16</td></tr>
     </tbody></table></div>
 </div>
 <div class="aviso"><b>Acima da meta de 500 ms.</b> Esta medida vai do primeiro quadro em que a peça aparece até o sinal sair, então inclui o tempo que ela ficou em cena. O valor atual vem de vídeo de bancada, onde a peça fica parada — precisa ser medido no rig antes de virar número de monografia.</div>
 
 <h2>Modelos e treino</h2>
-
+<div class=cartao><h3>Avaliações</h3><table><thead><tr><th>Partição</th><th>mAP50</th><th>mAP50-95</th><th>conf. sugerida</th></tr></thead><tbody><tr><td>val <span class=chip style="color:var(--alerta);border-color:var(--alerta-borda)">número contaminado</span></td><td class=mono>0</td><td class=mono>0</td><td class=mono>0.483</td></tr></tbody></table><p style='font-size:.8rem;color:var(--tinta-tenue);margin-top:.7rem'>O selo de contaminação aparece quando a métrica foi medida em fotos que o modelo viu treinando. O sistema marca em vez de esconder.</p></div>
 <div class=cartao><h3>Treinos</h3><table><thead><tr><th>Run</th><th>Status</th>
 <th>Épocas</th><th>Melhor</th><th>Tempo</th></tr></thead><tbody>
-<tr><td>v1 (aleatorio) · Preciso · seed 0</td><td>concluido</td><td class="mono">80</td><td class="mono">72</td><td class="mono">484 s</td></tr><tr><td>v1 (aleatorio) · Rápido · seed 0</td><td>concluido</td><td class="mono">8</td><td class="mono">8</td><td class="mono">58 s</td></tr><tr><td>v1 · Rápido · seed 0</td><td>concluido</td><td class="mono">8</td><td class="mono">8</td><td class="mono">25 s</td></tr>
+<tr><td>v2 (aleatorio) · Preciso · seed 0</td><td>concluido</td><td class="mono">80</td><td class="mono">69</td><td class="mono">569 s</td></tr><tr><td>v1 (aleatorio) · Preciso · seed 0</td><td>concluido</td><td class="mono">80</td><td class="mono">72</td><td class="mono">484 s</td></tr><tr><td>v1 (aleatorio) · Rápido · seed 0</td><td>concluido</td><td class="mono">8</td><td class="mono">8</td><td class="mono">58 s</td></tr><tr><td>v1 · Rápido · seed 0</td><td>concluido</td><td class="mono">8</td><td class="mono">8</td><td class="mono">25 s</td></tr>
 </tbody></table></div>
 <div class=cartao><h3>Limitações declaradas</h3><ul><li>Split aleatorio sobre uma unica cena: as imagens de validacao sao quase-copias das de treino, entao as metricas superestimam o desempenho em pecas novas.</li></ul></div>
 
 <p style="margin-top:2rem"><a href="../">← voltar</a></p>
 
 <footer>
-Gerado em 03/12/2026 às 16:47. Esta página é uma fotografia dos dados —
+Gerado em 04/12/2026 às 09:38. Esta página é uma fotografia dos dados —
 ela não consulta o sistema ao vivo.<br>
 Código aberto em <a href="https://github.com/lipefurlan/VisaoComp">github.com/lipefurlan/VisaoComp</a>.
 </footer></div></body></html>
